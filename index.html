@@ -22,6 +22,7 @@
                     colors: {
                         ivory: 'var(--color-bg, #FAF8F5)',
                         ivoryWarm: 'var(--color-bg-alt, #F3EFEA)',
+                        surface: 'var(--color-surface, #FFFFFF)',
                         charcoal: 'var(--color-text, #1E1E1E)',
                         charcoalSoft: 'var(--color-text-soft, #5A5550)',
                         champagne: 'var(--color-accent, #9E8A68)',
@@ -42,11 +43,44 @@
         :root {
             --color-bg: #FAF8F5;
             --color-bg-alt: #F3EFEA;
+            --color-surface: #FFFFFF;
             --color-text: #1E1E1E;
             --color-text-soft: #6E6A65;
             --color-accent: #9E8A68;
             --color-accent-dark: #7C6B4E;
             --color-accent-light: #EFE9DE;
+        }
+        html.dark-mode {
+            --color-bg: #121110;
+            --color-bg-alt: #1A1816;
+            --color-surface: #1F1D1B;
+            --color-text: #F5F2ED;
+            --color-text-soft: #B5AEA4;
+            --color-accent: #C5AD82;
+            --color-accent-dark: #DFC79C;
+            --color-accent-light: #2D271E;
+        }
+        html.dark-mode .bg-white {
+            background-color: var(--color-surface) !important;
+        }
+        html.dark-mode .border-charcoal\/10,
+        html.dark-mode .border-charcoal\/15,
+        html.dark-mode .border-charcoal\/20,
+        html.dark-mode .border-charcoal\/5 {
+            border-color: rgba(245, 242, 237, 0.14) !important;
+        }
+        html.dark-mode .frosted-glass {
+            background: rgba(18, 17, 16, 0.88) !important;
+        }
+        html.dark-mode #view-admin {
+            background-color: #121110 !important;
+        }
+        body {
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
         }
         body {
             background-color: var(--color-bg);
@@ -197,6 +231,11 @@
                         <span>Web Builder</span>
                     </button>
                     <span class="text-charcoal/20">|</span>
+                    <button type="button" onclick="toggleColorMode()" class="theme-mode-toggle-btn hover:text-champagneDark font-medium transition-colors flex items-center gap-1.5" title="Ganti Mode Gelap / Terang">
+                        <i class="fa-solid fa-moon text-[11px] text-champagne"></i>
+                        <span class="hidden sm:inline">Gelap</span>
+                    </button>
+                    <span class="text-charcoal/20">|</span>
                     <button type="button" onclick="openAuthModal('staff')" class="hover:text-charcoal font-medium transition-colors flex items-center gap-1.5">
                         <span id="top-bar-login-label">Log In</span>
                         <i class="fa-regular fa-user text-[11px]"></i>
@@ -258,6 +297,9 @@
                         </span>
                     </a>
                     <div class="flex lg:hidden items-center gap-2 text-xs text-charcoal">
+                        <button type="button" onclick="toggleColorMode()" class="theme-mode-toggle-btn w-8 h-8 rounded-lg border border-charcoal/15 flex items-center justify-center text-champagne" title="Ganti Mode Gelap / Terang">
+                            <i class="fa-solid fa-moon"></i>
+                        </button>
                         <button type="button" onclick="openPublicPage('booking')" class="px-2.5 py-1.5 bg-champagne text-white text-[10px] uppercase tracking-wider font-semibold">
                             Booking
                         </button>
@@ -277,12 +319,12 @@
                         <a href="#top-hero" data-nav-page="home" onclick="openPublicPage('home'); return false;" class="pb-1 border-b border-champagne text-champagneDark">HOME</a>
                         <a href="#showcase" data-nav-page="showcase" onclick="openPublicPage('home', 'showcase'); return false;" class="pb-1 border-b border-transparent hover:border-champagne hover:text-champagneDark transition-colors">SHOWCASE</a>
                         <a href="#reviews" data-nav-page="reviews" onclick="openPublicPage('home', 'reviews'); return false;" class="pb-1 border-b border-transparent hover:border-champagne hover:text-champagneDark transition-colors">ULASAN KLIEN</a>
-                        <a href="#gallery" data-nav-page="gallery" onclick="openPublicPage('home', 'gallery'); return false;" class="pb-1 border-b border-transparent hover:border-champagne hover:text-champagneDark transition-colors">GALLERY</a>
-                        <a href="#booking-menu" data-nav-page="booking" onclick="openPublicPage('booking'); return false;" class="pb-1 border-b border-transparent hover:border-champagne hover:text-champagneDark transition-colors">BOOKING</a>
-                        <a href="#contact" data-nav-page="contact" onclick="scrollToContactFooter(event)" class="pb-1 border-b border-transparent hover:border-champagne hover:text-champagneDark transition-colors">CONTACT</a>
-                    </nav>
-
-                    <div class="col-span-2 flex items-center justify-end text-charcoalSoft">
+                    <div class="col-span-2 flex items-center justify-end gap-3 text-charcoalSoft">
+                        <button type="button" onclick="toggleColorMode()" class="theme-mode-toggle-btn hover:text-champagneDark transition-colors flex items-center gap-1 text-[11px]" title="Ganti Mode Gelap / Terang">
+                            <i class="fa-solid fa-moon text-champagne"></i>
+                            <span>Gelap</span>
+                        </button>
+                        <span class="text-charcoal/20">|</span>
                         <button type="button" onclick="openPublicPage('booking')" class="hover:text-charcoal transition-colors">
                             Booking
                         </button>
@@ -357,6 +399,10 @@
                     <span class="hidden sm:inline-block px-3 py-0.5 bg-champagneLight text-champagneDark text-[10px] uppercase tracking-widest font-semibold">Client Tracking Portal</span>
                 </div>
                 <div class="flex items-center gap-2 sm:gap-3">
+                    <button type="button" onclick="toggleColorMode()" class="theme-mode-toggle-btn px-3 py-1.5 border border-charcoal/15 text-xs font-semibold text-charcoal hover:border-champagne flex items-center gap-1.5">
+                        <i class="fa-solid fa-moon text-champagne"></i>
+                        <span>Gelap</span>
+                    </button>
                     <span id="client-header-code" class="font-mono text-xs bg-ivoryWarm px-3 py-1.5 border border-charcoal/15 font-bold text-charcoal">WED-2026</span>
                     <button type="button" onclick="switchMainView('landing')" class="px-4 py-2 bg-charcoal text-white text-xs uppercase tracking-wider hover:bg-champagneDark transition-colors">
                         <i class="fa-solid fa-arrow-left mr-1.5"></i> Kembali ke Web
@@ -400,6 +446,10 @@
                     <p id="admin-topbar-subtitle" class="text-xs text-charcoalSoft">Kelola operasional, keuangan, kru, dan konten website</p>
                 </div>
                 <div class="flex items-center gap-2">
+                    <button type="button" onclick="toggleColorMode()" class="theme-mode-toggle-btn px-3 py-2 rounded-xl bg-ivory border border-charcoal/15 text-xs font-semibold text-charcoal hover:border-champagne flex items-center gap-1.5">
+                        <i class="fa-solid fa-moon text-champagne"></i>
+                        <span>Gelap</span>
+                    </button>
                     <span class="text-[11px] font-semibold uppercase text-charcoalSoft">Role:</span>
                     <select id="quick-role-switcher" onchange="requestRoleSwitchWithRelogin(this.value)" class="px-3 py-2 rounded-xl bg-ivory border border-champagne/40 text-xs font-semibold text-charcoal focus:outline-none">
                         <option value="superadmin">Super Admin</option>
@@ -790,7 +840,8 @@
                 text: '#1E1E1E',
                 accent: '#9E8A68',
                 accentDark: '#7C6B4E',
-                accentLight: '#EFE9DE'
+                accentLight: '#EFE9DE',
+                colorMode: 'light'
             }
         };
 
@@ -1206,13 +1257,42 @@
         function applySiteThemeAndHeader() {
             const cfg = db.siteConfig;
             const t = cfg.theme || DEFAULT_SITE_CONFIG.theme;
+            const isDark = t.colorMode === 'dark';
             const root = document.documentElement;
-            root.style.setProperty('--color-bg', t.bg);
-            root.style.setProperty('--color-bg-alt', t.bgAlt);
-            root.style.setProperty('--color-text', t.text);
-            root.style.setProperty('--color-accent', t.accent);
-            root.style.setProperty('--color-accent-dark', t.accentDark);
-            root.style.setProperty('--color-accent-light', t.accentLight);
+            root.classList.toggle('dark-mode', isDark);
+
+            if (isDark) {
+                root.style.setProperty('--color-bg', '#121110');
+                root.style.setProperty('--color-bg-alt', '#1A1816');
+                root.style.setProperty('--color-surface', '#1F1D1B');
+                root.style.setProperty('--color-text', '#F5F2ED');
+                root.style.setProperty('--color-text-soft', '#B5AEA4');
+                root.style.setProperty('--color-accent', '#C5AD82');
+                root.style.setProperty('--color-accent-dark', '#DFC79C');
+                root.style.setProperty('--color-accent-light', '#2D271E');
+            } else {
+                root.style.setProperty('--color-bg', t.bg);
+                root.style.setProperty('--color-bg-alt', t.bgAlt);
+                root.style.setProperty('--color-surface', '#FFFFFF');
+                root.style.setProperty('--color-text', t.text);
+                root.style.setProperty('--color-text-soft', '#6E6A65');
+                root.style.setProperty('--color-accent', t.accent);
+                root.style.setProperty('--color-accent-dark', t.accentDark);
+                root.style.setProperty('--color-accent-light', t.accentLight);
+            }
+
+            document.querySelectorAll('.theme-mode-toggle-btn').forEach(btn => {
+                const iconEl = btn.querySelector('i');
+                const spanEl = btn.querySelector('span');
+                if (iconEl) {
+                    iconEl.className = isDark
+                        ? 'fa-solid fa-sun text-amber-400'
+                        : 'fa-solid fa-moon text-champagne';
+                }
+                if (spanEl) {
+                    spanEl.textContent = isDark ? 'Terang' : 'Gelap';
+                }
+            });
 
             const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
             setText('top-bar-email-text', cfg.topEmail);
@@ -2651,11 +2731,23 @@
             if (!p) return;
             db.siteConfig.theme = {
                 bg: p.bg, bgAlt: p.bgAlt, text: p.text,
-                accent: p.accent, accentDark: p.accentDark, accentLight: p.accentLight
+                accent: p.accent, accentDark: p.accentDark, accentLight: p.accentLight,
+                colorMode: 'light'
             };
             applySiteThemeAndHeader();
             saveDatabase('Super Admin', `Mengubah tema warna menjadi ${p.name}`);
             showToast(`Tema "${p.name}" diterapkan!`);
+        }
+
+        function toggleColorMode() {
+            if (!db.siteConfig.theme) {
+                db.siteConfig.theme = { ...DEFAULT_SITE_CONFIG.theme };
+            }
+            const nextMode = db.siteConfig.theme.colorMode === 'dark' ? 'light' : 'dark';
+            db.siteConfig.theme.colorMode = nextMode;
+            applySiteThemeAndHeader();
+            saveDatabase();
+            showToast(nextMode === 'dark' ? 'Mode Gelap aktif' : 'Mode Terang aktif');
         }
 
         function moveSectionOrder(idx, dir) {
