@@ -320,7 +320,7 @@
                         <a id="header-soc-pin" href="#gallery" onclick="openPublicPage('home', 'gallery'); return false;" class="hover:text-champagne transition-colors" aria-label="Pinterest"><i class="fa-brands fa-pinterest-p"></i></a>
                     </div>
 
-                    <nav id="desktop-public-nav" class="col-span-8 flex items-center justify-center gap-7 uppercase tiare-nav-tracking font-medium text-charcoal">
+                    <nav id="desktop-public-nav" class="col-span-8 flex items-center justify-center gap-6 flex-wrap uppercase tiare-nav-tracking font-medium text-charcoal">
                         <a href="#top-hero" data-nav-page="home" onclick="openPublicPage('home'); return false;" class="pb-1 border-b border-champagne text-champagneDark">HOME</a>
                         <a href="#showcase" data-nav-page="showcase" onclick="openPublicPage('home', 'showcase'); return false;" class="pb-1 border-b border-transparent hover:border-champagne hover:text-champagneDark transition-colors">SHOWCASE</a>
                         <a href="#reviews" data-nav-page="reviews" onclick="openPublicPage('home', 'reviews'); return false;" class="pb-1 border-b border-transparent hover:border-champagne hover:text-champagneDark transition-colors">ULASAN KLIEN</a>
@@ -364,11 +364,15 @@
                         Oloris Picture — Fine-art wedding &amp; prewedding photography atelier. Preserving timeless romance with editorial elegance.
                     </p>
                 </div>
-                <div class="space-y-2 text-xs text-charcoalSoft">
-                    <h4 class="uppercase tracking-[0.2em] text-charcoal font-semibold mb-3">Studio &amp; Contact</h4>
-                    <p><i class="fa-solid fa-location-dot text-champagne mr-2"></i><span id="footer-address">Jl. Ciputra World Boulevard No. 28, Surabaya</span></p>
-                    <p><i class="fa-brands fa-whatsapp text-champagne mr-2"></i><span id="footer-wa">+62 812-3456-7890</span></p>
-                    <p><i class="fa-regular fa-envelope text-champagne mr-2"></i><span id="footer-email">olorispictures@gmail.com</span></p>
+                <div class="space-y-3 text-xs text-charcoalSoft">
+                    <h4 class="uppercase tracking-[0.2em] text-charcoal font-semibold mb-3">Studio, Alamat &amp; WhatsApp</h4>
+                    <div id="footer-locations-list" class="space-y-1.5">
+                        <p><i class="fa-solid fa-location-dot text-champagne mr-2"></i><span id="footer-address">Jl. Ciputra World Boulevard No. 28, Surabaya</span></p>
+                    </div>
+                    <div id="footer-whatsapp-list" class="space-y-1.5 pt-1">
+                        <p><i class="fa-brands fa-whatsapp text-champagne mr-2"></i><span id="footer-wa">+62 812-3456-7890</span></p>
+                    </div>
+                    <p class="pt-1"><i class="fa-regular fa-envelope text-champagne mr-2"></i><span id="footer-email">olorispictures@gmail.com</span></p>
                 </div>
                 <div class="space-y-2.5 text-xs">
                     <h4 class="uppercase tracking-[0.2em] text-charcoal font-semibold mb-3">Quick Access</h4>
@@ -654,8 +658,28 @@
             brandSubtext: 'WEDDING & EDITORIAL PHOTOGRAPHY STUDIO',
             topEmail: 'olorispictures@gmail.com',
             topPromoText: 'Oloris Picture — Complimentary fine-art photobook & express Google Drive preview for 2026 bookings',
+            footerTagline: 'Oloris Picture — Fine-art wedding & prewedding photography atelier. Preserving timeless romance with editorial elegance.',
             whatsappNumber: '6281234567890',
             address: 'Jl. Ciputra World Boulevard No. 28, Surabaya',
+            navigationMenus: [
+                { id: 'NAV-1', label: 'HOME', actionType: 'page', target: 'home', visible: true },
+                { id: 'NAV-2', label: 'SHOWCASE', actionType: 'section', target: 'showcase', visible: true },
+                { id: 'NAV-3', label: 'ULASAN KLIEN', actionType: 'section', target: 'reviews', visible: true },
+                { id: 'NAV-4', label: 'GALLERY', actionType: 'section', target: 'gallery', visible: true },
+                { id: 'NAV-5', label: 'BOOKING', actionType: 'page', target: 'booking', visible: true },
+                { id: 'NAV-6', label: 'CONTACT', actionType: 'footer', target: 'contact', visible: true }
+            ],
+            studioLocations: [
+                { id: 'LOC-1', label: 'Studio Utama Surabaya', address: 'Jl. Ciputra World Boulevard No. 28, Surabaya', mapUrl: '' }
+            ],
+            whatsappContacts: [
+                { id: 'WA-1', label: 'Admin Utama & Booking', number: '6281234567890' }
+            ],
+            socialLinks: {
+                instagram: '',
+                facebook: '',
+                pinterest: ''
+            },
             heroSlides: [
                 {
                     id: 'SL-1',
@@ -843,7 +867,11 @@
                 googleDriveMasterUrl: 'https://drive.google.com/drive/folders/1OLORIS_PICTURE_STUDIO_MASTER',
                 googleCalendarEmail: 'olorispictures@gmail.com',
                 calendarEventPrefix: '[OLORIS PICTURE]',
-                appsScriptUrl: ''
+                appsScriptUrl: '',
+                backHomeBtnText: 'Kembali ke Beranda',
+                reviewsBtnText: 'Baca Ulasan Klien',
+                addonsSectionTitle: 'Add-Ons Tambahan (Opsional):',
+                submitBookingBtnText: 'Kirim Booking & Sinkron Drive'
             },
             privacySettings: {
                 isPrivateSite: false,
@@ -1179,6 +1207,20 @@
                 parsed.siteConfig.theme = { ...DEFAULT_SITE_CONFIG.theme, ...(parsed.siteConfig.theme || {}) };
                 parsed.siteConfig.bookingSettings = { ...DEFAULT_SITE_CONFIG.bookingSettings, ...(parsed.siteConfig.bookingSettings || {}) };
                 parsed.siteConfig.privacySettings = { ...DEFAULT_SITE_CONFIG.privacySettings, ...(parsed.siteConfig.privacySettings || {}) };
+                parsed.siteConfig.socialLinks = { ...DEFAULT_SITE_CONFIG.socialLinks, ...(parsed.siteConfig.socialLinks || {}) };
+                if (!Array.isArray(parsed.siteConfig.navigationMenus) || !parsed.siteConfig.navigationMenus.length) {
+                    parsed.siteConfig.navigationMenus = JSON.parse(JSON.stringify(DEFAULT_SITE_CONFIG.navigationMenus));
+                }
+                if (!Array.isArray(parsed.siteConfig.studioLocations) || !parsed.siteConfig.studioLocations.length) {
+                    parsed.siteConfig.studioLocations = [
+                        { id: 'LOC-1', label: 'Studio Utama', address: parsed.siteConfig.address || DEFAULT_SITE_CONFIG.address, mapUrl: '' }
+                    ];
+                }
+                if (!Array.isArray(parsed.siteConfig.whatsappContacts) || !parsed.siteConfig.whatsappContacts.length) {
+                    parsed.siteConfig.whatsappContacts = [
+                        { id: 'WA-1', label: 'Admin Studio', number: parsed.siteConfig.whatsappNumber || DEFAULT_SITE_CONFIG.whatsappNumber }
+                    ];
+                }
                 if (!Array.isArray(parsed.siteConfig.clientReviews) || !parsed.siteConfig.clientReviews.length) {
                     parsed.siteConfig.clientReviews = JSON.parse(JSON.stringify(DEFAULT_SITE_CONFIG.clientReviews));
                 }
@@ -1457,9 +1499,70 @@
             setText('brand-logo-text', cfg.brandName);
             setText('brand-sub-text', cfg.brandSubtext);
             setText('footer-brand-name', cfg.brandName);
-            setText('footer-address', cfg.address);
-            setText('footer-wa', '+' + cfg.whatsappNumber);
+            setText('footer-tagline', cfg.footerTagline || DEFAULT_SITE_CONFIG.footerTagline);
             setText('footer-email', cfg.topEmail);
+
+            // Sinkronisasi Multi-Alamat & Multi-Nomor WhatsApp di Footer
+            const locs = (cfg.studioLocations && cfg.studioLocations.length)
+                ? cfg.studioLocations
+                : [{ label: 'Studio', address: cfg.address || DEFAULT_SITE_CONFIG.address, mapUrl: '' }];
+            cfg.address = locs[0].address;
+            const locListEl = document.getElementById('footer-locations-list');
+            if (locListEl) {
+                locListEl.innerHTML = locs.map(loc => `
+                    <p class="leading-relaxed">
+                        <i class="fa-solid fa-location-dot text-champagne mr-2"></i>
+                        <strong class="text-charcoal">${loc.label}:</strong>
+                        ${loc.mapUrl
+                            ? `<a href="${loc.mapUrl}" target="_blank" rel="noopener" class="hover:text-champagneDark underline">${loc.address}</a>`
+                            : `<span>${loc.address}</span>`
+                        }
+                    </p>
+                `).join('');
+            }
+
+            const was = (cfg.whatsappContacts && cfg.whatsappContacts.length)
+                ? cfg.whatsappContacts
+                : [{ label: 'Admin Studio', number: cfg.whatsappNumber || DEFAULT_SITE_CONFIG.whatsappNumber }];
+            cfg.whatsappNumber = String(was[0].number || '').replace(/[^0-9]/g, '');
+            const waListEl = document.getElementById('footer-whatsapp-list');
+            if (waListEl) {
+                waListEl.innerHTML = was.map(w => {
+                    const cleanNum = String(w.number || '').replace(/[^0-9]/g, '');
+                    const waHref = `https://wa.me/${cleanNum}?text=${encodeURIComponent(`Halo ${cfg.brandName} (${w.label}), saya ingin bertanya seputar layanan foto & pricelist.`)}`;
+                    return `
+                        <p>
+                            <i class="fa-brands fa-whatsapp text-emerald-600 mr-2"></i>
+                            <a href="${waHref}" target="_blank" rel="noopener" class="hover:text-emerald-700 font-medium">
+                                <strong class="text-charcoal">${w.label}:</strong> +${cleanNum}
+                            </a>
+                        </p>
+                    `;
+                }).join('');
+            }
+
+            // Sinkronisasi Social Links Header
+            const soc = cfg.socialLinks || {};
+            const fbEl = document.getElementById('header-soc-fb');
+            const igEl = document.getElementById('header-soc-ig');
+            const pinEl = document.getElementById('header-soc-pin');
+            if (fbEl) {
+                fbEl.href = soc.facebook || '#contact';
+                fbEl.target = soc.facebook ? '_blank' : '';
+                fbEl.onclick = soc.facebook ? null : (e) => scrollToContactFooter(e);
+            }
+            if (igEl) {
+                igEl.href = soc.instagram || '#contact';
+                igEl.target = soc.instagram ? '_blank' : '';
+                igEl.onclick = soc.instagram ? null : (e) => scrollToContactFooter(e);
+            }
+            if (pinEl) {
+                pinEl.href = soc.pinterest || '#gallery';
+                pinEl.target = soc.pinterest ? '_blank' : '';
+                pinEl.onclick = soc.pinterest ? null : (e) => { e.preventDefault(); openPublicPage('home', 'gallery'); };
+            }
+
+            renderDynamicNavigationMenus();
 
             const canUseBuilder = Boolean(
                 isSuperAdminAuthenticated &&
@@ -1570,12 +1673,57 @@
             document.getElementById('mobile-nav-drawer')?.classList.toggle('hidden');
         }
 
+        function handlePublicMenuClick(e, idx) {
+            const menus = db.siteConfig.navigationMenus || DEFAULT_SITE_CONFIG.navigationMenus;
+            const item = menus[idx];
+            if (!item) return;
+            if (item.actionType === 'url' && item.target) {
+                return; // Biarkan browser membuka URL eksternal
+            }
+            if (e) e.preventDefault();
+            if (item.actionType === 'page') {
+                openPublicPage(item.target || 'home');
+            } else if (item.actionType === 'section') {
+                openPublicPage('home', item.target || 'showcase');
+            } else if (item.actionType === 'footer') {
+                scrollToContactFooter(e);
+            }
+        }
+
+        function renderDynamicNavigationMenus() {
+            const menus = (db.siteConfig.navigationMenus || DEFAULT_SITE_CONFIG.navigationMenus).filter(m => m.visible !== false);
+            const desktopNav = document.getElementById('desktop-public-nav');
+            const mobileNav = document.getElementById('mobile-nav-drawer');
+            const allMenus = db.siteConfig.navigationMenus || DEFAULT_SITE_CONFIG.navigationMenus;
+
+            if (desktopNav) {
+                desktopNav.innerHTML = menus.map(m => {
+                    const realIdx = allMenus.indexOf(m);
+                    const href = m.actionType === 'url' ? (m.target || '#') : `#${m.target || 'top-hero'}`;
+                    const targetAttr = m.actionType === 'url' ? 'target="_blank" rel="noopener"' : '';
+                    const navKey = m.actionType === 'page' ? m.target : (m.actionType === 'section' ? m.target : '');
+                    return `<a href="${href}" ${targetAttr} data-nav-page="${navKey}" onclick="handlePublicMenuClick(event, ${realIdx})" class="pb-1 border-b border-transparent hover:border-champagne hover:text-champagneDark transition-colors">${m.label}</a>`;
+                }).join('');
+            }
+
+            if (mobileNav) {
+                mobileNav.innerHTML = menus.map(m => {
+                    const realIdx = allMenus.indexOf(m);
+                    const href = m.actionType === 'url' ? (m.target || '#') : `#${m.target || 'top-hero'}`;
+                    const targetAttr = m.actionType === 'url' ? 'target="_blank" rel="noopener"' : '';
+                    const navKey = m.actionType === 'page' ? m.target : (m.actionType === 'section' ? m.target : '');
+                    return `<a href="${href}" ${targetAttr} data-mobile-page="${navKey}" onclick="handlePublicMenuClick(event, ${realIdx}); toggleMobileNav();" class="block py-1.5 text-charcoal">${m.label}</a>`;
+                }).join('');
+            }
+            updatePublicNavHighlight();
+        }
+
         function updatePublicNavHighlight() {
             const page = activePublicPage || 'home';
             const desktopNav = document.getElementById('desktop-public-nav');
             if (desktopNav) {
                 desktopNav.querySelectorAll('a[data-nav-page]').forEach(a => {
-                    const isMatch = a.dataset.navPage === page;
+                    const isMatch = a.dataset.navPage && a.dataset.navPage === page;
                     a.className = isMatch
                         ? 'pb-1 border-b border-champagne text-champagneDark'
                         : 'pb-1 border-b border-transparent hover:border-champagne hover:text-champagneDark transition-colors';
@@ -1584,7 +1732,7 @@
             const mobileNav = document.getElementById('mobile-nav-drawer');
             if (mobileNav) {
                 mobileNav.querySelectorAll('a[data-mobile-page]').forEach(a => {
-                    const isMatch = a.dataset.mobilePage === page;
+                    const isMatch = a.dataset.mobilePage && a.dataset.mobilePage === page;
                     a.className = isMatch
                         ? 'block py-1.5 text-champagneDark font-semibold'
                         : 'block py-1.5 text-charcoal';
@@ -1953,6 +2101,36 @@
             `;
         }
 
+        function renderCustomBookingFieldInputHTML(f, i) {
+            const reqAttr = f.required ? 'required' : '';
+            const reqMark = f.required ? ' *' : '';
+            if (f.type === 'select') {
+                return `
+                    <div>
+                        <label class="block font-semibold uppercase tracking-wider text-charcoalSoft mb-1.5">${f.label}${reqMark}</label>
+                        <select id="custom-bfield-${i}" data-label="${f.label}" ${reqAttr} class="custom-booking-input w-full px-4 py-3 bg-ivory border border-charcoal/15 focus:outline-none focus:border-champagne">
+                            ${(f.options || []).map(o => `<option value="${o}">${o}</option>`).join('')}
+                        </select>
+                    </div>
+                `;
+            }
+            if (f.type === 'textarea') {
+                return `
+                    <div class="sm:col-span-2">
+                        <label class="block font-semibold uppercase tracking-wider text-charcoalSoft mb-1.5">${f.label}${reqMark}</label>
+                        <textarea id="custom-bfield-${i}" data-label="${f.label}" rows="2" ${reqAttr} placeholder="${f.placeholder || ''}" class="custom-booking-input w-full px-4 py-3 bg-ivory border border-charcoal/15 focus:outline-none focus:border-champagne"></textarea>
+                    </div>
+                `;
+            }
+            const inputType = ['date', 'number'].includes(f.type) ? f.type : 'text';
+            return `
+                <div>
+                    <label class="block font-semibold uppercase tracking-wider text-charcoalSoft mb-1.5">${f.label}${reqMark}</label>
+                    <input type="${inputType}" id="custom-bfield-${i}" data-label="${f.label}" ${reqAttr} placeholder="${f.placeholder || ''}" class="custom-booking-input w-full px-4 py-3 bg-ivory border border-charcoal/15 focus:outline-none focus:border-champagne">
+                </div>
+            `;
+        }
+
         function buildGallerySectionHTML(cfg) {
             const items = cfg.portfolioItems || DEFAULT_SITE_CONFIG.portfolioItems;
             return `
@@ -1997,6 +2175,10 @@
             const bSet = cfg.bookingSettings || DEFAULT_SITE_CONFIG.bookingSettings;
             const customFields = cfg.customBookingFields || [];
             const qrisEnabled = bSet.qrisEnabled !== false;
+            const backHomeBtnText = bSet.backHomeBtnText || 'Kembali ke Beranda';
+            const reviewsBtnText = bSet.reviewsBtnText || 'Baca Ulasan Klien';
+            const addonsSectionTitle = bSet.addonsSectionTitle || 'Add-Ons Tambahan (Opsional):';
+            const submitBookingBtnText = bSet.submitBookingBtnText || 'Kirim Booking & Sinkron Drive';
 
             return `
                 <section id="booking-menu" class="bg-ivoryWarm border-t border-charcoal/10 py-14 sm:py-20 fade-in">
@@ -2004,10 +2186,10 @@
                         ${standalone ? `
                             <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-charcoal/10">
                                 <button type="button" onclick="openPublicPage('home')" class="px-4 py-2 bg-white border border-charcoal/15 hover:border-champagne text-xs font-semibold uppercase tracking-wider text-charcoal flex items-center gap-2">
-                                    <i class="fa-solid fa-arrow-left text-champagne"></i> Kembali ke Beranda
+                                    <i class="fa-solid fa-arrow-left text-champagne"></i> <span>${backHomeBtnText}</span>
                                 </button>
                                 <button type="button" onclick="openPublicPage('home', 'reviews')" class="px-4 py-2 bg-white border border-charcoal/15 hover:border-champagne text-xs font-semibold uppercase tracking-wider text-charcoal">
-                                    Baca Ulasan Klien
+                                    ${reviewsBtnText}
                                 </button>
                             </div>
                         ` : ''}
@@ -2062,23 +2244,12 @@
 
                                 ${customFields.length ? `
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-2 border-t border-charcoal/10 text-xs">
-                                        ${customFields.map((f, i) => `
-                                            <div>
-                                                <label class="block font-semibold uppercase tracking-wider text-charcoalSoft mb-1.5">${f.label}</label>
-                                                ${f.type === 'select' ? `
-                                                    <select id="custom-bfield-${i}" data-label="${f.label}" class="custom-booking-input w-full px-4 py-3 bg-ivory border border-charcoal/15">
-                                                        ${(f.options || []).map(o => `<option value="${o}">${o}</option>`).join('')}
-                                                    </select>
-                                                ` : `
-                                                    <input type="text" id="custom-bfield-${i}" data-label="${f.label}" placeholder="${f.placeholder || ''}" class="custom-booking-input w-full px-4 py-3 bg-ivory border border-charcoal/15">
-                                                `}
-                                            </div>
-                                        `).join('')}
+                                        ${customFields.map((f, i) => renderCustomBookingFieldInputHTML(f, i)).join('')}
                                     </div>
                                 ` : ''}
 
                                 <div class="pt-2 border-t border-charcoal/10 space-y-3">
-                                    <span class="block text-xs font-semibold uppercase tracking-wider text-charcoalSoft">Add-Ons Tambahan (Opsional):</span>
+                                    <span class="block text-xs font-semibold uppercase tracking-wider text-charcoalSoft">${addonsSectionTitle}</span>
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                                         ${cfg.addons.map(a => `
                                             <label class="p-3 bg-ivory border border-charcoal/10 flex items-center justify-between cursor-pointer hover:border-champagne">
@@ -2181,7 +2352,7 @@
                                         <span id="booking-dp-display" class="text-xs text-champagneDark font-semibold block mt-0.5">Estimasi DP (${bSet.dpPercentage}%): Rp 0</span>
                                     </div>
                                     <button type="submit" class="px-8 py-4 bg-champagne hover:bg-champagneDark text-white text-xs font-semibold uppercase tracking-[0.22em] transition-colors shadow-lg">
-                                        Kirim Booking &amp; Sinkron Drive
+                                        ${submitBookingBtnText}
                                     </button>
                                 </div>
                             </form>
@@ -2794,11 +2965,12 @@
 
             const tabs = [
                 { id: 'header_hero', label: '1. Header & Hero' },
-                { id: 'showcase', label: '2. Showcase' },
-                { id: 'press_logos', label: '3. Press & Partner' },
-                { id: 'sections', label: '4. Tata Letak' },
-                { id: 'reviews', label: '5. Ulasan Klien' },
-                { id: 'booking', label: '6. QRIS & Drive' }
+                { id: 'nav_contact', label: '2. Menu, WA & Alamat' },
+                { id: 'showcase', label: '3. Showcase' },
+                { id: 'press_logos', label: '4. Press & Partner' },
+                { id: 'sections', label: '5. Tata Letak' },
+                { id: 'reviews', label: '6. Ulasan Klien' },
+                { id: 'booking', label: '7. Form Booking & QRIS' }
             ];
 
             tabsBar.innerHTML = tabs.map(t => `
@@ -2808,7 +2980,14 @@
             `).join('');
 
             const cfg = db.siteConfig;
-            if (activeBuilderTab === 'header_hero') {
+            if (activeBuilderTab === 'nav_contact') {
+                body.innerHTML = `
+                    <div class="space-y-4">
+                        ${buildNavigationMenuEditorHTML(true)}
+                        ${buildContactAndLocationsEditorHTML(true)}
+                    </div>
+                `;
+            } else if (activeBuilderTab === 'header_hero') {
                 const slide = cfg.heroSlides[currentHeroSlideIndex] || cfg.heroSlides[0];
                 body.innerHTML = `
                     <div class="space-y-4">
@@ -2925,27 +3104,50 @@
             } else {
                 const bSet = cfg.bookingSettings;
                 body.innerHTML = `
-                    <div class="bg-white p-4 rounded-xl border border-charcoal/10 space-y-3 text-xs">
-                        <h4 class="font-bold uppercase text-charcoal">Pengaturan QRIS Otomatis &amp; Drive</h4>
-                        <label class="p-2.5 rounded-lg bg-ivory border border-charcoal/10 flex items-center justify-between cursor-pointer">
-                            <span class="font-semibold">Aktifkan Pembayaran QRIS Otomatis</span>
-                            <input type="checkbox" ${bSet.qrisEnabled !== false ? 'checked' : ''} onchange="db.siteConfig.bookingSettings.qrisEnabled=this.checked; renderLandingSections(); saveDatabase();">
-                        </label>
-                        <div>
-                            <label class="block text-[11px] text-charcoalSoft mb-1">Nama Merchant QRIS</label>
-                            <input type="text" value="${bSet.qrisMerchantName || 'OLORIS PICTURE STUDIO'}" oninput="db.siteConfig.bookingSettings.qrisMerchantName=this.value; renderLandingSections(); saveDatabase();" class="w-full px-3 py-2 rounded-lg bg-ivory border border-charcoal/15">
+                    <div class="space-y-4 text-xs">
+                        <div class="bg-white p-4 rounded-xl border border-champagne/35 space-y-3">
+                            <h4 class="font-bold uppercase text-charcoal"><i class="fa-solid fa-pen-nib text-champagne mr-1.5"></i>Edit Teks Tombol Dasbor Menu Booking</h4>
+                            <div>
+                                <label class="block text-[11px] text-charcoalSoft mb-1">Teks Tombol Kembali ke Dasbor / Beranda</label>
+                                <input type="text" value="${bSet.backHomeBtnText || 'Kembali ke Beranda'}" oninput="db.siteConfig.bookingSettings.backHomeBtnText=this.value; if(activePublicPage==='booking') renderLandingSections(); saveDatabase();" class="w-full px-3 py-2 rounded-lg bg-ivory border border-charcoal/15 font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-charcoalSoft mb-1">Teks Tombol Ulasan Klien (Pojok Kanan Atas Booking)</label>
+                                <input type="text" value="${bSet.reviewsBtnText || 'Baca Ulasan Klien'}" oninput="db.siteConfig.bookingSettings.reviewsBtnText=this.value; if(activePublicPage==='booking') renderLandingSections(); saveDatabase();" class="w-full px-3 py-2 rounded-lg bg-ivory border border-charcoal/15 font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-charcoalSoft mb-1">Judul Bagian Add-Ons Tambahan</label>
+                                <input type="text" value="${bSet.addonsSectionTitle || 'Add-Ons Tambahan (Opsional):'}" oninput="db.siteConfig.bookingSettings.addonsSectionTitle=this.value; if(activePublicPage==='booking') renderLandingSections(); saveDatabase();" class="w-full px-3 py-2 rounded-lg bg-ivory border border-charcoal/15 font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-charcoalSoft mb-1">Teks Tombol Utama Kirim Booking</label>
+                                <input type="text" value="${bSet.submitBookingBtnText || 'Kirim Booking & Sinkron Drive'}" oninput="db.siteConfig.bookingSettings.submitBookingBtnText=this.value; if(activePublicPage==='booking') renderLandingSections(); saveDatabase();" class="w-full px-3 py-2 rounded-lg bg-ivory border border-charcoal/15 font-semibold">
+                            </div>
                         </div>
-                        <div>
-                            <label class="block text-[11px] text-charcoalSoft mb-1">Payload String QRIS Statis (Untuk Nominal Otomatis)</label>
-                            <textarea rows="2" oninput="db.siteConfig.bookingSettings.qrisStaticPayload=this.value.trim(); renderLandingSections(); saveDatabase();" class="w-full px-3 py-2 rounded-lg bg-ivory border border-charcoal/15 font-mono text-[10px]">${bSet.qrisStaticPayload || ''}</textarea>
-                        </div>
-                        <div>
-                            <label class="block text-[11px] text-charcoalSoft mb-1">URL Folder Induk Google Drive</label>
-                            <input type="url" value="${bSet.googleDriveMasterUrl}" oninput="db.siteConfig.bookingSettings.googleDriveMasterUrl=this.value; renderLandingSections(); saveDatabase();" class="w-full px-3 py-2 rounded-lg bg-ivory border border-charcoal/15">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] text-charcoalSoft mb-1">Persentase DP Default (%)</label>
-                            <input type="number" value="${bSet.dpPercentage}" oninput="db.siteConfig.bookingSettings.dpPercentage=Number(this.value); renderLandingSections(); saveDatabase();" class="w-full px-3 py-2 rounded-lg bg-ivory border border-charcoal/15">
+                        ${buildAddonsManagerHTML(true)}
+                        ${buildCustomBookingFormEditorHTML(true)}
+                        <div class="bg-white p-4 rounded-xl border border-charcoal/10 space-y-3">
+                            <h4 class="font-bold uppercase text-charcoal">Pengaturan QRIS Otomatis &amp; Drive</h4>
+                            <label class="p-2.5 rounded-lg bg-ivory border border-charcoal/10 flex items-center justify-between cursor-pointer">
+                                <span class="font-semibold">Aktifkan Pembayaran QRIS Otomatis</span>
+                                <input type="checkbox" ${bSet.qrisEnabled !== false ? 'checked' : ''} onchange="db.siteConfig.bookingSettings.qrisEnabled=this.checked; renderLandingSections(); saveDatabase();">
+                            </label>
+                            <div>
+                                <label class="block text-[11px] text-charcoalSoft mb-1">Nama Merchant QRIS</label>
+                                <input type="text" value="${bSet.qrisMerchantName || 'OLORIS PICTURE STUDIO'}" oninput="db.siteConfig.bookingSettings.qrisMerchantName=this.value; renderLandingSections(); saveDatabase();" class="w-full px-3 py-2 rounded-lg bg-ivory border border-charcoal/15">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-charcoalSoft mb-1">Payload String QRIS Statis (Untuk Nominal Otomatis)</label>
+                                <textarea rows="2" oninput="db.siteConfig.bookingSettings.qrisStaticPayload=this.value.trim(); renderLandingSections(); saveDatabase();" class="w-full px-3 py-2 rounded-lg bg-ivory border border-charcoal/15 font-mono text-[10px]">${bSet.qrisStaticPayload || ''}</textarea>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-charcoalSoft mb-1">URL Folder Induk Google Drive</label>
+                                <input type="url" value="${bSet.googleDriveMasterUrl}" oninput="db.siteConfig.bookingSettings.googleDriveMasterUrl=this.value; renderLandingSections(); saveDatabase();" class="w-full px-3 py-2 rounded-lg bg-ivory border border-charcoal/15">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-charcoalSoft mb-1">Persentase DP Default (%)</label>
+                                <input type="number" value="${bSet.dpPercentage}" oninput="db.siteConfig.bookingSettings.dpPercentage=Number(this.value); renderLandingSections(); saveDatabase();" class="w-full px-3 py-2 rounded-lg bg-ivory border border-charcoal/15">
+                            </div>
                         </div>
                     </div>
                 `;
@@ -4066,86 +4268,354 @@
             const cfg = db.siteConfig;
             const priv = cfg.privacySettings || DEFAULT_SITE_CONFIG.privacySettings;
             body.innerHTML = `
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <div class="bg-white p-6 rounded-2xl border border-charcoal/10 shadow-sm space-y-4">
-                        <h3 class="font-serif text-2xl font-semibold text-charcoal">Identitas Studio &amp; Preset Tema</h3>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                            <div>
-                                <label class="block font-semibold text-charcoalSoft mb-1">Nama Logo Header</label>
-                                <input type="text" value="${cfg.brandName}" oninput="db.siteConfig.brandName=this.value; applySiteThemeAndHeader(); saveDatabase();" class="w-full px-3 py-2 rounded-xl bg-ivory border border-charcoal/15">
+                <div class="space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-white p-6 rounded-2xl border border-charcoal/10 shadow-sm space-y-4">
+                            <h3 class="font-serif text-2xl font-semibold text-charcoal">Identitas Studio &amp; Preset Tema</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                                <div>
+                                    <label class="block font-semibold text-charcoalSoft mb-1">Nama Logo Header</label>
+                                    <input type="text" value="${cfg.brandName}" oninput="db.siteConfig.brandName=this.value; applySiteThemeAndHeader(); saveDatabase();" class="w-full px-3 py-2 rounded-xl bg-ivory border border-charcoal/15">
+                                </div>
+                                <div>
+                                    <label class="block font-semibold text-charcoalSoft mb-1">Sub-Brand</label>
+                                    <input type="text" value="${cfg.brandSubtext}" oninput="db.siteConfig.brandSubtext=this.value; applySiteThemeAndHeader(); saveDatabase();" class="w-full px-3 py-2 rounded-xl bg-ivory border border-charcoal/15">
+                                </div>
+                                <div>
+                                    <label class="block font-semibold text-charcoalSoft mb-1">Email Studio</label>
+                                    <input type="email" value="${cfg.topEmail}" oninput="db.siteConfig.topEmail=this.value; applySiteThemeAndHeader(); saveDatabase();" class="w-full px-3 py-2 rounded-xl bg-ivory border border-charcoal/15">
+                                </div>
+                                <div>
+                                    <label class="block font-semibold text-charcoalSoft mb-1">Teks Promo Top Bar</label>
+                                    <input type="text" value="${cfg.topPromoText}" oninput="db.siteConfig.topPromoText=this.value; applySiteThemeAndHeader(); saveDatabase();" class="w-full px-3 py-2 rounded-xl bg-ivory border border-charcoal/15">
+                                </div>
                             </div>
-                            <div>
-                                <label class="block font-semibold text-charcoalSoft mb-1">Sub-Brand</label>
-                                <input type="text" value="${cfg.brandSubtext}" oninput="db.siteConfig.brandSubtext=this.value; applySiteThemeAndHeader(); saveDatabase();" class="w-full px-3 py-2 rounded-xl bg-ivory border border-charcoal/15">
+                            <div class="pt-2">
+                                <span class="text-xs font-bold block mb-2">Pilih Palet Warna Website:</span>
+                                <div class="grid grid-cols-2 gap-2.5">
+                                    ${THEME_PRESETS.map((tp, idx) => `
+                                        <button type="button" onclick="applyThemePreset(${idx})" class="p-3 rounded-xl bg-ivory border border-charcoal/15 hover:border-champagne text-left text-xs font-semibold flex items-center gap-2.5">
+                                            <span class="w-5 h-5 rounded-full" style="background:${tp.accent}"></span>
+                                            <span>${tp.name}</span>
+                                        </button>
+                                    `).join('')}
+                                </div>
                             </div>
-                            <div>
-                                <label class="block font-semibold text-charcoalSoft mb-1">Email Studio</label>
-                                <input type="email" value="${cfg.topEmail}" oninput="db.siteConfig.topEmail=this.value; applySiteThemeAndHeader(); saveDatabase();" class="w-full px-3 py-2 rounded-xl bg-ivory border border-charcoal/15">
-                            </div>
-                            <div>
-                                <label class="block font-semibold text-charcoalSoft mb-1">WhatsApp Admin (628...)</label>
-                                <input type="text" value="${cfg.whatsappNumber}" oninput="db.siteConfig.whatsappNumber=this.value; applySiteThemeAndHeader(); saveDatabase();" class="w-full px-3 py-2 rounded-xl bg-ivory border border-charcoal/15">
-                            </div>
-                        </div>
-                        <div class="pt-2">
-                            <span class="text-xs font-bold block mb-2">Pilih Palet Warna Website:</span>
-                            <div class="grid grid-cols-2 gap-2.5">
-                                ${THEME_PRESETS.map((tp, idx) => `
-                                    <button type="button" onclick="applyThemePreset(${idx})" class="p-3 rounded-xl bg-ivory border border-charcoal/15 hover:border-champagne text-left text-xs font-semibold flex items-center gap-2.5">
-                                        <span class="w-5 h-5 rounded-full" style="background:${tp.accent}"></span>
-                                        <span>${tp.name}</span>
-                                    </button>
-                                `).join('')}
+
+                            <div class="pt-4 border-t border-charcoal/10 space-y-3 text-xs">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div>
+                                        <h4 class="font-bold text-charcoal uppercase tracking-wider"><i class="fa-solid fa-shield-halved text-champagne mr-1.5"></i>Privasi &amp; Keamanan Akses Website</h4>
+                                        <p class="text-[11px] text-charcoalSoft">Web Builder terkunci eksklusif untuk Super Admin. Aktifkan mode privat untuk mengunci halaman publik dengan kata sandi.</p>
+                                    </div>
+                                    <div class="flex flex-wrap gap-1.5">
+                                        <button type="button" onclick="logoutStaffSession()" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-700 hover:bg-red-600 hover:text-white font-semibold whitespace-nowrap transition-colors">
+                                            Keluar Sesi Admin
+                                        </button>
+                                        <button type="button" onclick="lockWebBuilderNow()" class="px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 hover:bg-amber-600 hover:text-white font-semibold whitespace-nowrap transition-colors">
+                                            Kunci Web Builder
+                                        </button>
+                                    </div>
+                                </div>
+                                <label class="p-3 rounded-xl bg-ivory border border-charcoal/15 flex items-center justify-between cursor-pointer">
+                                    <span class="font-semibold text-charcoal">Kunci Website Publik (Mode Privat Berpassword)</span>
+                                    <input type="checkbox" ${priv.isPrivateSite ? 'checked' : ''} onchange="db.siteConfig.privacySettings.isPrivateSite=this.checked; if(this.checked){isPrivateSiteUnlocked=false;} applySiteThemeAndHeader(); saveDatabase('Super Admin', 'Mengubah status privasi website.'); showToast(this.checked ? 'Website dikunci ke Mode Privat!' : 'Website dibuka untuk Publik.');">
+                                </label>
+                                <label class="p-3 rounded-xl bg-ivory border border-charcoal/15 flex items-center justify-between cursor-pointer">
+                                    <span class="font-semibold text-charcoal">Sembunyikan Tombol 1-Klik Demo Login di Halaman Masuk</span>
+                                    <input type="checkbox" ${priv.hideDemoButtons ? 'checked' : ''} onchange="db.siteConfig.privacySettings.hideDemoButtons=this.checked; saveDatabase('Super Admin', 'Mengubah visibilitas tombol demo login.'); showToast('Pengaturan privasi login diperbarui!');">
+                                </label>
+                                <div>
+                                    <label class="block font-semibold text-charcoalSoft mb-1">Kata Sandi Akses Tamu (Saat Mode Privat Aktif)</label>
+                                    <input type="text" value="${priv.sitePasscode || 'OLORIS2026'}" oninput="db.siteConfig.privacySettings.sitePasscode=this.value; saveDatabase();" class="w-full px-3 py-2 rounded-xl bg-ivory border border-charcoal/15 font-mono font-bold">
+                                </div>
                             </div>
                         </div>
 
-                        <div class="pt-4 border-t border-charcoal/10 space-y-3 text-xs">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <div>
-                                    <h4 class="font-bold text-charcoal uppercase tracking-wider"><i class="fa-solid fa-shield-halved text-champagne mr-1.5"></i>Privasi &amp; Keamanan Akses Website</h4>
-                                    <p class="text-[11px] text-charcoalSoft">Web Builder terkunci eksklusif untuk Super Admin. Aktifkan mode privat untuk mengunci halaman publik dengan kata sandi.</p>
+                        <div class="bg-white p-6 rounded-2xl border border-charcoal/10 shadow-sm space-y-3">
+                            <h3 class="font-serif text-2xl font-semibold text-charcoal">Urutan &amp; Visibilitas Section</h3>
+                            ${cfg.sectionsOrder.map((sec, idx) => `
+                                <div class="p-3 rounded-xl bg-ivory border border-charcoal/10 flex items-center justify-between text-xs">
+                                    <label class="flex items-center gap-2 font-semibold">
+                                        <input type="checkbox" ${sec.visible ? 'checked' : ''} onchange="db.siteConfig.sectionsOrder[${idx}].visible=this.checked; saveDatabase();">
+                                        <span>${sec.label}</span>
+                                    </label>
+                                    <div class="flex gap-1">
+                                        <button type="button" onclick="moveSectionOrder(${idx}, -1); renderAdminPortal();" class="px-2.5 py-1 bg-white border rounded-lg">Naik</button>
+                                        <button type="button" onclick="moveSectionOrder(${idx}, 1); renderAdminPortal();" class="px-2.5 py-1 bg-white border rounded-lg">Turun</button>
+                                    </div>
                                 </div>
-                                <div class="flex flex-wrap gap-1.5">
-                                    <button type="button" onclick="logoutStaffSession()" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-700 hover:bg-red-600 hover:text-white font-semibold whitespace-nowrap transition-colors">
-                                        Keluar Sesi Admin
-                                    </button>
-                                    <button type="button" onclick="lockWebBuilderNow()" class="px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 hover:bg-amber-600 hover:text-white font-semibold whitespace-nowrap transition-colors">
-                                        Kunci Web Builder
-                                    </button>
-                                </div>
-                            </div>
-                            <label class="p-3 rounded-xl bg-ivory border border-charcoal/15 flex items-center justify-between cursor-pointer">
-                                <span class="font-semibold text-charcoal">Kunci Website Publik (Mode Privat Berpassword)</span>
-                                <input type="checkbox" ${priv.isPrivateSite ? 'checked' : ''} onchange="db.siteConfig.privacySettings.isPrivateSite=this.checked; if(this.checked){isPrivateSiteUnlocked=false;} applySiteThemeAndHeader(); saveDatabase('Super Admin', 'Mengubah status privasi website.'); showToast(this.checked ? 'Website dikunci ke Mode Privat!' : 'Website dibuka untuk Publik.');">
-                            </label>
-                            <label class="p-3 rounded-xl bg-ivory border border-charcoal/15 flex items-center justify-between cursor-pointer">
-                                <span class="font-semibold text-charcoal">Sembunyikan Tombol 1-Klik Demo Login di Halaman Masuk</span>
-                                <input type="checkbox" ${priv.hideDemoButtons ? 'checked' : ''} onchange="db.siteConfig.privacySettings.hideDemoButtons=this.checked; saveDatabase('Super Admin', 'Mengubah visibilitas tombol demo login.'); showToast('Pengaturan privasi login diperbarui!');">
-                            </label>
-                            <div>
-                                <label class="block font-semibold text-charcoalSoft mb-1">Kata Sandi Akses Tamu (Saat Mode Privat Aktif)</label>
-                                <input type="text" value="${priv.sitePasscode || 'OLORIS2026'}" oninput="db.siteConfig.privacySettings.sitePasscode=this.value; saveDatabase();" class="w-full px-3 py-2 rounded-xl bg-ivory border border-charcoal/15 font-mono font-bold">
-                            </div>
+                            `).join('')}
                         </div>
                     </div>
 
-                    <div class="bg-white p-6 rounded-2xl border border-charcoal/10 shadow-sm space-y-3">
-                        <h3 class="font-serif text-2xl font-semibold text-charcoal">Urutan &amp; Visibilitas Section</h3>
-                        ${cfg.sectionsOrder.map((sec, idx) => `
-                            <div class="p-3 rounded-xl bg-ivory border border-charcoal/10 flex items-center justify-between text-xs">
-                                <label class="flex items-center gap-2 font-semibold">
-                                    <input type="checkbox" ${sec.visible ? 'checked' : ''} onchange="db.siteConfig.sectionsOrder[${idx}].visible=this.checked; saveDatabase();">
-                                    <span>${sec.label}</span>
-                                </label>
-                                <div class="flex gap-1">
-                                    <button type="button" onclick="moveSectionOrder(${idx}, -1); renderAdminPortal();" class="px-2.5 py-1 bg-white border rounded-lg">Naik</button>
-                                    <button type="button" onclick="moveSectionOrder(${idx}, 1); renderAdminPortal();" class="px-2.5 py-1 bg-white border rounded-lg">Turun</button>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        ${buildNavigationMenuEditorHTML(false)}
+                        ${buildContactAndLocationsEditorHTML(false)}
+                    </div>
+                </div>
+            `;
+        }
+
+        // =====================================================================
+        // EDITOR MENU NAVIGASI, MULTI-NOMOR WHATSAPP, MULTI-ALAMAT & SOSMED
+        // =====================================================================
+        function buildNavigationMenuEditorHTML(compact = false) {
+            const menus = db.siteConfig.navigationMenus || DEFAULT_SITE_CONFIG.navigationMenus;
+            const idPrefix = compact ? 'wb-nav' : 'cms-nav';
+            return `
+                <div class="bg-white ${compact ? 'p-4 rounded-xl' : 'p-6 rounded-2xl'} border border-charcoal/10 shadow-sm space-y-4 text-xs">
+                    <div>
+                        <h3 class="${compact ? 'text-xs font-bold uppercase' : 'font-serif text-2xl font-semibold'} text-charcoal">
+                            <i class="fa-solid fa-bars text-champagne mr-1.5"></i>Setting Menu Navigasi Website
+                        </h3>
+                        <p class="text-[11px] text-charcoalSoft mt-0.5">Edit nama menu, tambah menu baru, sembunyikan, atau atur urutan menu atas &amp; mobile.</p>
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-ivory border border-champagne/30 space-y-2">
+                        <span class="font-bold text-[11px] uppercase text-champagneDark block">+ Tambah Menu Navigasi Baru</span>
+                        <div class="grid grid-cols-1 ${compact ? '' : 'sm:grid-cols-3'} gap-2">
+                            <input type="text" id="${idPrefix}-new-label" placeholder="Nama Menu (mis. PRICELIST / FAQ)" class="px-3 py-2 rounded-lg bg-white border border-charcoal/15 font-semibold">
+                            <select id="${idPrefix}-new-type" onchange="updateNewNavTargetHint('${idPrefix}')" class="px-3 py-2 rounded-lg bg-white border border-charcoal/15">
+                                <option value="page">Buka Halaman (Booking / Home)</option>
+                                <option value="section">Scroll ke Section Beranda</option>
+                                <option value="footer">Scroll ke Footer / Kontak</option>
+                                <option value="url">Link URL Eksternal (IG / WA / PDF)</option>
+                            </select>
+                            <input type="text" id="${idPrefix}-new-target" value="booking" placeholder="Target (booking / gallery / https://...)" class="px-3 py-2 rounded-lg bg-white border border-charcoal/15">
+                        </div>
+                        <button type="button" onclick="addNavigationMenuItem('${idPrefix}', ${compact})" class="px-4 py-2 rounded-lg bg-champagne hover:bg-champagneDark text-white font-semibold">
+                            + Tambah Menu
+                        </button>
+                    </div>
+
+                    <div class="space-y-2">
+                        ${menus.map((m, idx) => `
+                            <div class="p-3 rounded-xl bg-ivory border border-charcoal/10 space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <label class="flex items-center gap-2 font-bold text-charcoal cursor-pointer">
+                                        <input type="checkbox" ${m.visible !== false ? 'checked' : ''} onchange="db.siteConfig.navigationMenus[${idx}].visible=this.checked; renderDynamicNavigationMenus(); saveDatabase();">
+                                        <span>Menu #${idx + 1}: ${m.label}</span>
+                                    </label>
+                                    <div class="flex items-center gap-1">
+                                        <button type="button" onclick="moveNavigationMenuItem(${idx}, -1, ${compact})" class="px-2 py-0.5 bg-white border border-charcoal/15 rounded">&uarr;</button>
+                                        <button type="button" onclick="moveNavigationMenuItem(${idx}, 1, ${compact})" class="px-2 py-0.5 bg-white border border-charcoal/15 rounded">&darr;</button>
+                                        <button type="button" onclick="removeNavigationMenuItem(${idx}, ${compact})" class="px-2 py-0.5 bg-red-50 text-red-700 border border-red-200 rounded font-semibold">Hapus</button>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-1 ${compact ? '' : 'sm:grid-cols-3'} gap-2">
+                                    <input type="text" value="${m.label}" oninput="db.siteConfig.navigationMenus[${idx}].label=this.value; renderDynamicNavigationMenus(); saveDatabase();" placeholder="Teks Menu" class="px-2.5 py-1.5 rounded-lg bg-white border border-charcoal/15 font-semibold">
+                                    <select onchange="db.siteConfig.navigationMenus[${idx}].actionType=this.value; renderDynamicNavigationMenus(); saveDatabase();" class="px-2.5 py-1.5 rounded-lg bg-white border border-charcoal/15">
+                                        <option value="page" ${m.actionType === 'page' ? 'selected' : ''}>Halaman (home / booking)</option>
+                                        <option value="section" ${m.actionType === 'section' ? 'selected' : ''}>Section (showcase / reviews / gallery)</option>
+                                        <option value="footer" ${m.actionType === 'footer' ? 'selected' : ''}>Footer Kontak</option>
+                                        <option value="url" ${m.actionType === 'url' ? 'selected' : ''}>Link Eksternal (URL)</option>
+                                    </select>
+                                    <input type="text" value="${m.target || ''}" oninput="db.siteConfig.navigationMenus[${idx}].target=this.value; renderDynamicNavigationMenus(); saveDatabase();" placeholder="Target (home / booking / gallery / URL)" class="px-2.5 py-1.5 rounded-lg bg-white border border-charcoal/15">
                                 </div>
                             </div>
                         `).join('')}
                     </div>
                 </div>
             `;
+        }
+
+        function updateNewNavTargetHint(idPrefix) {
+            const typeVal = document.getElementById(`${idPrefix}-new-type`)?.value || 'page';
+            const targetInp = document.getElementById(`${idPrefix}-new-target`);
+            if (!targetInp) return;
+            if (typeVal === 'page') targetInp.value = 'booking';
+            else if (typeVal === 'section') targetInp.value = 'gallery';
+            else if (typeVal === 'footer') targetInp.value = 'contact';
+            else if (typeVal === 'url') targetInp.value = 'https://';
+        }
+
+        function refreshNavAndContactEditors(fromBuilder = false) {
+            applySiteThemeAndHeader();
+            if (fromBuilder && isVisualBuilderOpen) renderVisualBuilderDrawer();
+            else if (activeMainView === 'admin') renderAdminPortal();
+        }
+
+        function addNavigationMenuItem(idPrefix = 'cms-nav', fromBuilder = false) {
+            const label = (document.getElementById(`${idPrefix}-new-label`)?.value || '').trim().toUpperCase();
+            const actionType = document.getElementById(`${idPrefix}-new-type`)?.value || 'page';
+            const target = (document.getElementById(`${idPrefix}-new-target`)?.value || '').trim();
+            if (!label) {
+                showToast('Nama menu wajib diisi.', 'error');
+                return;
+            }
+            if (!Array.isArray(db.siteConfig.navigationMenus)) db.siteConfig.navigationMenus = [];
+            db.siteConfig.navigationMenus.push({
+                id: 'NAV-' + Date.now(),
+                label,
+                actionType,
+                target: target || 'home',
+                visible: true
+            });
+            saveDatabase('Super Admin', `Menambahkan menu navigasi "${label}".`);
+            showToast(`Menu "${label}" berhasil ditambahkan!`);
+            refreshNavAndContactEditors(fromBuilder);
+        }
+
+        function moveNavigationMenuItem(idx, dir, fromBuilder = false) {
+            const arr = db.siteConfig.navigationMenus || [];
+            const target = idx + dir;
+            if (target < 0 || target >= arr.length) return;
+            const tmp = arr[idx];
+            arr[idx] = arr[target];
+            arr[target] = tmp;
+            saveDatabase();
+            refreshNavAndContactEditors(fromBuilder);
+        }
+
+        function removeNavigationMenuItem(idx, fromBuilder = false) {
+            const arr = db.siteConfig.navigationMenus || [];
+            if (arr.length <= 1) {
+                showToast('Minimal harus tersisa 1 menu navigasi.', 'error');
+                return;
+            }
+            const removed = arr[idx];
+            arr.splice(idx, 1);
+            saveDatabase('Super Admin', `Menghapus menu navigasi "${removed?.label || ''}".`);
+            showToast(`Menu "${removed?.label || ''}" dihapus.`);
+            refreshNavAndContactEditors(fromBuilder);
+        }
+
+        function buildContactAndLocationsEditorHTML(compact = false) {
+            const cfg = db.siteConfig;
+            const locs = cfg.studioLocations || [];
+            const was = cfg.whatsappContacts || [];
+            const soc = cfg.socialLinks || {};
+            const idPrefix = compact ? 'wb-cnt' : 'cms-cnt';
+
+            return `
+                <div class="bg-white ${compact ? 'p-4 rounded-xl' : 'p-6 rounded-2xl'} border border-charcoal/10 shadow-sm space-y-5 text-xs">
+                    <div>
+                        <h3 class="${compact ? 'text-xs font-bold uppercase' : 'font-serif text-2xl font-semibold'} text-charcoal">
+                            <i class="fa-solid fa-address-book text-champagne mr-1.5"></i>Kelola Nomor WhatsApp, Alamat &amp; Sosmed
+                        </h3>
+                        <p class="text-[11px] text-charcoalSoft mt-0.5">Tambahkan beberapa nomor WhatsApp admin, cabang alamat studio, tautan Google Maps, serta media sosial.</p>
+                    </div>
+
+                    <!-- Multi Nomor WhatsApp -->
+                    <div class="p-3.5 rounded-xl bg-ivory border border-emerald-200 space-y-2.5">
+                        <span class="font-bold text-[11px] uppercase text-emerald-800 block"><i class="fa-brands fa-whatsapp mr-1"></i>Daftar Nomor WhatsApp Admin</span>
+                        <div class="grid grid-cols-1 ${compact ? '' : 'sm:grid-cols-3'} gap-2">
+                            <input type="text" id="${idPrefix}-wa-label" placeholder="Label (mis. Admin Wedding)" class="px-3 py-2 rounded-lg bg-white border border-charcoal/15">
+                            <input type="text" id="${idPrefix}-wa-num" placeholder="Nomor (mis. 6281234567890)" class="px-3 py-2 rounded-lg bg-white border border-charcoal/15 font-mono">
+                            <button type="button" onclick="addWhatsappContactItem('${idPrefix}', ${compact})" class="px-3 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold">
+                                + Tambah Nomor WA
+                            </button>
+                        </div>
+                        <div class="space-y-2 pt-1">
+                            ${was.map((w, idx) => `
+                                <div class="p-2.5 rounded-lg bg-white border border-charcoal/10 flex flex-wrap items-center gap-2">
+                                    <input type="text" value="${w.label}" oninput="db.siteConfig.whatsappContacts[${idx}].label=this.value; applySiteThemeAndHeader(); saveDatabase();" class="flex-1 min-w-[120px] px-2.5 py-1 rounded bg-ivory border border-charcoal/15 font-semibold">
+                                    <input type="text" value="${w.number}" oninput="db.siteConfig.whatsappContacts[${idx}].number=this.value.replace(/[^0-9]/g,''); applySiteThemeAndHeader(); saveDatabase();" class="w-36 px-2.5 py-1 rounded bg-ivory border border-charcoal/15 font-mono">
+                                    ${was.length > 1 ? `<button type="button" onclick="removeWhatsappContactItem(${idx}, ${compact})" class="px-2 py-1 rounded bg-red-50 text-red-700 font-semibold">Hapus</button>` : '<span class="text-[10px] text-emerald-700 font-bold">Utama</span>'}
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Multi Alamat Studio -->
+                    <div class="p-3.5 rounded-xl bg-ivory border border-champagne/30 space-y-2.5">
+                        <span class="font-bold text-[11px] uppercase text-champagneDark block"><i class="fa-solid fa-location-dot mr-1"></i>Daftar Alamat Studio &amp; Cabang</span>
+                        <div class="space-y-2">
+                            <div class="grid grid-cols-1 ${compact ? '' : 'sm:grid-cols-2'} gap-2">
+                                <input type="text" id="${idPrefix}-loc-label" placeholder="Nama Cabang (mis. Studio Bali)" class="px-3 py-2 rounded-lg bg-white border border-charcoal/15">
+                                <input type="url" id="${idPrefix}-loc-map" placeholder="Link Google Maps (opsional)" class="px-3 py-2 rounded-lg bg-white border border-charcoal/15">
+                            </div>
+                            <div class="flex gap-2">
+                                <input type="text" id="${idPrefix}-loc-addr" placeholder="Alamat lengkap studio..." class="flex-1 px-3 py-2 rounded-lg bg-white border border-charcoal/15">
+                                <button type="button" onclick="addStudioLocationItem('${idPrefix}', ${compact})" class="px-4 py-2 rounded-lg bg-champagne hover:bg-champagneDark text-white font-semibold whitespace-nowrap">
+                                    + Tambah Alamat
+                                </button>
+                            </div>
+                        </div>
+                        <div class="space-y-2 pt-1">
+                            ${locs.map((loc, idx) => `
+                                <div class="p-2.5 rounded-lg bg-white border border-charcoal/10 space-y-1.5">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <input type="text" value="${loc.label}" oninput="db.siteConfig.studioLocations[${idx}].label=this.value; applySiteThemeAndHeader(); saveDatabase();" class="flex-1 px-2.5 py-1 rounded bg-ivory border border-charcoal/15 font-bold">
+                                        ${locs.length > 1 ? `<button type="button" onclick="removeStudioLocationItem(${idx}, ${compact})" class="px-2 py-0.5 rounded bg-red-50 text-red-700 font-semibold">Hapus</button>` : '<span class="text-[10px] text-champagneDark font-bold">Pusat</span>'}
+                                    </div>
+                                    <input type="text" value="${loc.address}" oninput="db.siteConfig.studioLocations[${idx}].address=this.value; applySiteThemeAndHeader(); saveDatabase();" placeholder="Alamat lengkap" class="w-full px-2.5 py-1 rounded bg-ivory border border-charcoal/15">
+                                    <input type="url" value="${loc.mapUrl || ''}" oninput="db.siteConfig.studioLocations[${idx}].mapUrl=this.value; applySiteThemeAndHeader(); saveDatabase();" placeholder="URL Google Maps (opsional)" class="w-full px-2.5 py-1 rounded bg-ivory border border-charcoal/15 text-[11px]">
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Tagline Footer & Media Sosial -->
+                    <div class="p-3.5 rounded-xl bg-ivory border border-charcoal/10 space-y-2">
+                        <span class="font-bold text-[11px] uppercase text-charcoal block">Deskripsi Footer &amp; Tautan Media Sosial</span>
+                        <textarea rows="2" oninput="db.siteConfig.footerTagline=this.value; applySiteThemeAndHeader(); saveDatabase();" placeholder="Deskripsi singkat studio di footer..." class="w-full px-3 py-2 rounded-lg bg-white border border-charcoal/15">${cfg.footerTagline || DEFAULT_SITE_CONFIG.footerTagline}</textarea>
+                        <div class="grid grid-cols-1 ${compact ? '' : 'sm:grid-cols-3'} gap-2">
+                            <input type="url" value="${soc.instagram || ''}" oninput="db.siteConfig.socialLinks.instagram=this.value.trim(); applySiteThemeAndHeader(); saveDatabase();" placeholder="URL Instagram (https://instagram.com/...)" class="px-2.5 py-1.5 rounded-lg bg-white border border-charcoal/15">
+                            <input type="url" value="${soc.facebook || ''}" oninput="db.siteConfig.socialLinks.facebook=this.value.trim(); applySiteThemeAndHeader(); saveDatabase();" placeholder="URL Facebook (https://facebook.com/...)" class="px-2.5 py-1.5 rounded-lg bg-white border border-charcoal/15">
+                            <input type="url" value="${soc.pinterest || ''}" oninput="db.siteConfig.socialLinks.pinterest=this.value.trim(); applySiteThemeAndHeader(); saveDatabase();" placeholder="URL Pinterest (https://pinterest.com/...)" class="px-2.5 py-1.5 rounded-lg bg-white border border-charcoal/15">
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function addWhatsappContactItem(idPrefix = 'cms-cnt', fromBuilder = false) {
+            const label = (document.getElementById(`${idPrefix}-wa-label`)?.value || '').trim();
+            const rawNum = (document.getElementById(`${idPrefix}-wa-num`)?.value || '').trim().replace(/[^0-9]/g, '');
+            if (!label || !rawNum) {
+                showToast('Label dan nomor WhatsApp (format 628...) wajib diisi.', 'error');
+                return;
+            }
+            const normalized = rawNum.startsWith('0') ? '62' + rawNum.slice(1) : rawNum;
+            if (!Array.isArray(db.siteConfig.whatsappContacts)) db.siteConfig.whatsappContacts = [];
+            db.siteConfig.whatsappContacts.push({
+                id: 'WA-' + Date.now(),
+                label,
+                number: normalized
+            });
+            saveDatabase('Super Admin', `Menambahkan nomor WhatsApp baru: ${label} (+${normalized}).`);
+            showToast(`Nomor WhatsApp "${label}" ditambahkan!`);
+            refreshNavAndContactEditors(fromBuilder);
+        }
+
+        function removeWhatsappContactItem(idx, fromBuilder = false) {
+            const arr = db.siteConfig.whatsappContacts || [];
+            if (arr.length <= 1) return;
+            arr.splice(idx, 1);
+            saveDatabase('Super Admin', 'Menghapus salah satu nomor WhatsApp studio.');
+            showToast('Nomor WhatsApp dihapus.');
+            refreshNavAndContactEditors(fromBuilder);
+        }
+
+        function addStudioLocationItem(idPrefix = 'cms-cnt', fromBuilder = false) {
+            const label = (document.getElementById(`${idPrefix}-loc-label`)?.value || '').trim();
+            const address = (document.getElementById(`${idPrefix}-loc-addr`)?.value || '').trim();
+            const mapUrl = (document.getElementById(`${idPrefix}-loc-map`)?.value || '').trim();
+            if (!label || !address) {
+                showToast('Nama cabang dan alamat lengkap wajib diisi.', 'error');
+                return;
+            }
+            if (!Array.isArray(db.siteConfig.studioLocations)) db.siteConfig.studioLocations = [];
+            db.siteConfig.studioLocations.push({
+                id: 'LOC-' + Date.now(),
+                label,
+                address,
+                mapUrl
+            });
+            saveDatabase('Super Admin', `Menambahkan alamat studio: ${label}.`);
+            showToast(`Alamat "${label}" berhasil ditambahkan!`);
+            refreshNavAndContactEditors(fromBuilder);
+        }
+
+        function removeStudioLocationItem(idx, fromBuilder = false) {
+            const arr = db.siteConfig.studioLocations || [];
+            if (arr.length <= 1) return;
+            arr.splice(idx, 1);
+            saveDatabase('Super Admin', 'Menghapus salah satu alamat studio.');
+            showToast('Alamat studio dihapus.');
+            refreshNavAndContactEditors(fromBuilder);
         }
 
         function buildPressLogoEditorHTML(compact = false) {
@@ -4387,34 +4857,168 @@
                     </div>
 
                     <div class="bg-white p-6 rounded-2xl border border-charcoal/10 shadow-sm space-y-4">
-                        <div>
-                            <h3 class="font-serif text-2xl font-semibold text-charcoal">Daftar Paket Internal (Untuk Pilihan Form Booking &amp; QRIS DP)</h3>
-                            <p class="text-charcoalSoft">Harga paket di bawah menentukan nominal otomatis DP pada kode QRIS dinamis dan invoice.</p>
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h3 class="font-serif text-2xl font-semibold text-charcoal">Daftar Paket Layanan (Untuk Form Booking &amp; QRIS DP)</h3>
+                                <p class="text-charcoalSoft">Edit nama paket, harga, atau tambah paket baru yang tampil pada dropdown Form Booking.</p>
+                            </div>
                         </div>
+
+                        <div class="p-4 rounded-xl bg-ivory border border-champagne/30 space-y-2.5">
+                            <strong class="block uppercase tracking-wider text-champagneDark">+ Tambah Paket Layanan Baru</strong>
+                            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                                <input type="text" id="cms-new-pkg-name" placeholder="Nama Paket (mis. Intimate Akad)" class="px-3 py-2 rounded-lg bg-white border border-charcoal/15 font-semibold">
+                                <input type="number" id="cms-new-pkg-price" placeholder="Harga (mis. 6500000)" class="px-3 py-2 rounded-lg bg-white border border-charcoal/15 font-mono">
+                                <input type="text" id="cms-new-pkg-badge" placeholder="Badge (mis. New Package)" class="px-3 py-2 rounded-lg bg-white border border-charcoal/15">
+                                <button type="button" onclick="addBookingPackageItem()" class="px-4 py-2 rounded-lg bg-champagne hover:bg-champagneDark text-white font-semibold">
+                                    + Tambah Paket
+                                </button>
+                            </div>
+                        </div>
+
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             ${cfg.packages.map((p, idx) => `
                                 <div class="p-4 rounded-xl bg-ivory border border-charcoal/10 space-y-2.5">
                                     <div class="flex items-center justify-between">
                                         <span class="font-mono text-[11px] font-bold text-champagneDark">${p.id}</span>
-                                        <span class="px-2 py-0.5 rounded bg-champagneLight text-champagneDark font-semibold">${p.categoryId}</span>
+                                        <div class="flex items-center gap-2">
+                                            <span class="px-2 py-0.5 rounded bg-champagneLight text-champagneDark font-semibold">${p.categoryId}</span>
+                                            ${cfg.packages.length > 1 ? `<button type="button" onclick="removeBookingPackageItem(${idx})" class="text-red-700 font-semibold hover:underline">Hapus</button>` : ''}
+                                        </div>
                                     </div>
-                                    <input type="text" value="${p.name}" oninput="db.siteConfig.packages[${idx}].name=this.value; renderLandingSections(); saveDatabase();" class="w-full px-3 py-2 rounded-lg bg-white border border-charcoal/15 font-semibold">
+                                    <input type="text" value="${p.name}" oninput="db.siteConfig.packages[${idx}].name=this.value; if(activePublicPage==='booking') renderLandingSections(); saveDatabase();" class="w-full px-3 py-2 rounded-lg bg-white border border-charcoal/15 font-semibold">
                                     <div class="grid grid-cols-2 gap-2">
                                         <div>
                                             <label class="block text-[10px] text-charcoalSoft mb-1">Harga Paket (Rp)</label>
-                                            <input type="number" value="${p.price}" oninput="db.siteConfig.packages[${idx}].price=Number(this.value); renderLandingSections(); saveDatabase();" class="w-full px-3 py-1.5 rounded-lg bg-white border border-charcoal/15 font-mono">
+                                            <input type="number" value="${p.price}" oninput="db.siteConfig.packages[${idx}].price=Number(this.value); if(activePublicPage==='booking') renderLandingSections(); saveDatabase();" class="w-full px-3 py-1.5 rounded-lg bg-white border border-charcoal/15 font-mono">
                                         </div>
                                         <div>
                                             <label class="block text-[10px] text-charcoalSoft mb-1">Badge</label>
-                                            <input type="text" value="${p.badge || ''}" oninput="db.siteConfig.packages[${idx}].badge=this.value; renderLandingSections(); saveDatabase();" class="w-full px-3 py-1.5 rounded-lg bg-white border border-charcoal/15">
+                                            <input type="text" value="${p.badge || ''}" oninput="db.siteConfig.packages[${idx}].badge=this.value; saveDatabase();" class="w-full px-3 py-1.5 rounded-lg bg-white border border-charcoal/15">
                                         </div>
                                     </div>
                                 </div>
                             `).join('')}
                         </div>
                     </div>
+
+                    ${buildAddonsManagerHTML(false)}
                 </div>
             `;
+        }
+
+        function buildAddonsManagerHTML(compact = false) {
+            const addons = db.siteConfig.addons || [];
+            const bSet = db.siteConfig.bookingSettings || DEFAULT_SITE_CONFIG.bookingSettings;
+            const idPrefix = compact ? 'wb-addon' : 'cms-addon';
+            return `
+                <div class="bg-white ${compact ? 'p-4 rounded-xl border border-champagne/35' : 'p-6 rounded-2xl border border-charcoal/10 shadow-sm'} space-y-3 text-xs">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h4 class="${compact ? 'font-bold uppercase tracking-wider' : 'font-serif text-2xl font-semibold'} text-charcoal">
+                                <i class="fa-solid fa-puzzle-piece text-champagne mr-1.5"></i>Kelola Add-Ons Tambahan (Opsional)
+                            </h4>
+                            <p class="text-[11px] text-charcoalSoft">Edit nama layanan add-on, ubah harga tambahan, atau tambah/hapus pilihan add-on di form booking.</p>
+                        </div>
+                        <span class="px-2.5 py-0.5 rounded-full bg-champagneLight text-champagneDark font-bold">${addons.length} Item</span>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-semibold text-charcoalSoft mb-1">Judul Sub-Bagian Add-Ons di Form Booking</label>
+                        <input type="text" value="${bSet.addonsSectionTitle || 'Add-Ons Tambahan (Opsional):'}" oninput="db.siteConfig.bookingSettings.addonsSectionTitle=this.value; if(activePublicPage==='booking') renderLandingSections(); saveDatabase();" class="w-full px-3 py-2 rounded-lg bg-ivory border border-charcoal/15 font-semibold">
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-ivory border border-champagne/30 space-y-2">
+                        <span class="font-bold text-[11px] uppercase text-champagneDark block">+ Tambah Item Add-On Baru</span>
+                        <div class="grid grid-cols-1 ${compact ? '' : 'sm:grid-cols-3'} gap-2">
+                            <input type="text" id="${idPrefix}-new-name" placeholder="Nama Add-On (mis. Cetak Kanvas 60x90)" class="px-3 py-2 rounded-lg bg-white border border-charcoal/15">
+                            <input type="number" id="${idPrefix}-new-price" placeholder="Harga Tambahan (mis. 850000)" class="px-3 py-2 rounded-lg bg-white border border-charcoal/15 font-mono">
+                            <button type="button" onclick="addBookingAddonItem('${idPrefix}', ${compact})" class="px-4 py-2 rounded-lg bg-champagne hover:bg-champagneDark text-white font-semibold">
+                                + Tambah Add-On
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        ${addons.map((a, idx) => `
+                            <div class="p-3 rounded-xl bg-ivory border border-charcoal/15 flex flex-wrap items-center gap-2">
+                                <input type="text" value="${a.name}" oninput="db.siteConfig.addons[${idx}].name=this.value; if(activePublicPage==='booking') renderLandingSections(); saveDatabase();" placeholder="Nama Add-On" class="flex-1 min-w-[160px] px-3 py-1.5 rounded-lg bg-white border border-charcoal/15 font-semibold">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-[11px] text-charcoalSoft">Rp</span>
+                                    <input type="number" value="${a.price}" oninput="db.siteConfig.addons[${idx}].price=Number(this.value); if(activePublicPage==='booking') renderLandingSections(); saveDatabase();" class="w-32 px-2.5 py-1.5 rounded-lg bg-white border border-charcoal/15 font-mono font-bold">
+                                </div>
+                                <button type="button" onclick="removeBookingAddonItem(${idx}, ${compact})" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-600 text-red-700 hover:text-white border border-red-200 font-semibold transition-colors">
+                                    Hapus
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function addBookingPackageItem() {
+            const name = (document.getElementById('cms-new-pkg-name')?.value || '').trim();
+            const price = Number(document.getElementById('cms-new-pkg-price')?.value || 0);
+            const badge = (document.getElementById('cms-new-pkg-badge')?.value || '').trim() || 'Custom Package';
+            if (!name || price <= 0) {
+                showToast('Nama paket dan harga wajib diisi.', 'error');
+                return;
+            }
+            db.siteConfig.packages.push({
+                id: 'PKG-' + Date.now(),
+                categoryId: 'wedding',
+                name,
+                badge,
+                price,
+                originalPrice: Math.round(price * 1.15),
+                featured: false,
+                features: ['Paket Kustom Oloris Picture']
+            });
+            saveDatabase('Super Admin', `Menambahkan paket layanan baru: ${name} (${formatRupiah(price)})`);
+            if (activePublicPage === 'booking') renderLandingSections();
+            showToast(`Paket "${name}" berhasil ditambahkan!`);
+            renderAdminPortal();
+        }
+
+        function removeBookingPackageItem(idx) {
+            if ((db.siteConfig.packages || []).length <= 1) {
+                showToast('Minimal harus tersisa 1 paket layanan.', 'error');
+                return;
+            }
+            const removed = db.siteConfig.packages[idx];
+            db.siteConfig.packages.splice(idx, 1);
+            saveDatabase('Super Admin', `Menghapus paket layanan: ${removed?.name || ''}`);
+            if (activePublicPage === 'booking') renderLandingSections();
+            showToast(`Paket "${removed?.name || ''}" dihapus.`);
+            renderAdminPortal();
+        }
+
+        function addBookingAddonItem(idPrefix = 'cms-addon', fromBuilder = false) {
+            const name = (document.getElementById(`${idPrefix}-new-name`)?.value || '').trim();
+            const price = Number(document.getElementById(`${idPrefix}-new-price`)?.value || 0);
+            if (!name || price <= 0) {
+                showToast('Nama Add-On dan nominal harga wajib diisi.', 'error');
+                return;
+            }
+            if (!Array.isArray(db.siteConfig.addons)) db.siteConfig.addons = [];
+            db.siteConfig.addons.push({
+                id: 'ADD-' + Date.now(),
+                name,
+                price
+            });
+            saveDatabase('Super Admin', `Menambahkan Add-On baru: ${name} (${formatRupiah(price)})`);
+            showToast(`Add-On "${name}" berhasil ditambahkan!`);
+            refreshBookingFieldEditorUI(fromBuilder);
+        }
+
+        function removeBookingAddonItem(idx, fromBuilder = false) {
+            const arr = db.siteConfig.addons || [];
+            const removed = arr[idx];
+            arr.splice(idx, 1);
+            saveDatabase('Super Admin', `Menghapus Add-On: ${removed?.name || ''}`);
+            showToast(`Add-On "${removed?.name || ''}" dihapus.`);
+            refreshBookingFieldEditorUI(fromBuilder);
         }
 
         function renderCMSTabBookingSync(body) {
@@ -4480,19 +5084,30 @@
                             </div>
                         </div>
 
-                        <div class="pt-3 border-t border-charcoal/10 space-y-2">
-                            <span class="font-bold block text-charcoal">Pertanyaan Tambahan Form Booking:</span>
-                            ${customFields.map((f, i) => `
-                                <div class="flex items-center justify-between p-2.5 rounded-lg bg-ivory border border-charcoal/10">
-                                    <span><strong>${f.label}</strong> (${f.type})</span>
-                                    <button type="button" onclick="db.siteConfig.customBookingFields.splice(${i},1); saveDatabase(); renderAdminPortal();" class="text-red-700 font-semibold">Hapus</button>
+                        <div class="pt-3 border-t border-charcoal/10 space-y-2.5">
+                            <span class="font-bold text-[11px] uppercase text-champagneDark block"><i class="fa-solid fa-pen-nib mr-1"></i>Edit Teks Tombol Dasbor di Menu Booking</span>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-[10px] text-charcoalSoft mb-1">Tombol Kembali ke Dasbor</label>
+                                    <input type="text" value="${bSet.backHomeBtnText || 'Kembali ke Beranda'}" oninput="db.siteConfig.bookingSettings.backHomeBtnText=this.value; if(activePublicPage==='booking') renderLandingSections(); saveDatabase();" class="w-full px-3 py-2 rounded-xl bg-ivory border border-charcoal/15 font-semibold">
                                 </div>
-                            `).join('')}
-                            <div class="flex gap-2">
-                                <input type="text" id="new-bfield-label" placeholder="Label pertanyaan baru..." class="flex-1 px-3 py-2 rounded-xl bg-ivory border border-charcoal/15">
-                                <button type="button" onclick="addCustomBookingField()" class="px-4 py-2 rounded-xl bg-champagne text-white font-semibold">+ Tambah</button>
+                                <div>
+                                    <label class="block text-[10px] text-charcoalSoft mb-1">Tombol Ulasan Klien</label>
+                                    <input type="text" value="${bSet.reviewsBtnText || 'Baca Ulasan Klien'}" oninput="db.siteConfig.bookingSettings.reviewsBtnText=this.value; if(activePublicPage==='booking') renderLandingSections(); saveDatabase();" class="w-full px-3 py-2 rounded-xl bg-ivory border border-charcoal/15 font-semibold">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] text-charcoalSoft mb-1">Judul Bagian Add-Ons Tambahan</label>
+                                    <input type="text" value="${bSet.addonsSectionTitle || 'Add-Ons Tambahan (Opsional):'}" oninput="db.siteConfig.bookingSettings.addonsSectionTitle=this.value; if(activePublicPage==='booking') renderLandingSections(); saveDatabase();" class="w-full px-3 py-2 rounded-xl bg-ivory border border-charcoal/15 font-semibold">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] text-charcoalSoft mb-1">Tombol Submit Booking</label>
+                                    <input type="text" value="${bSet.submitBookingBtnText || 'Kirim Booking & Sinkron Drive'}" oninput="db.siteConfig.bookingSettings.submitBookingBtnText=this.value; if(activePublicPage==='booking') renderLandingSections(); saveDatabase();" class="w-full px-3 py-2 rounded-xl bg-ivory border border-charcoal/15 font-semibold">
+                                </div>
                             </div>
                         </div>
+
+                        ${buildAddonsManagerHTML(false)}
+                        ${buildCustomBookingFormEditorHTML(false)}
                     </div>
 
                     <div class="bg-white p-6 rounded-2xl border border-charcoal/10 shadow-sm space-y-4">
@@ -4524,13 +5139,205 @@
             refreshGeneratedScriptCode();
         }
 
-        function addCustomBookingField() {
-            const inp = document.getElementById('new-bfield-label');
-            const label = (inp ? inp.value : '').trim();
-            if (!label) return;
-            db.siteConfig.customBookingFields.push({ id: 'FLD-' + Date.now(), label, type: 'text', placeholder: '', required: false });
-            saveDatabase('Super Admin', `Menambahkan field booking: ${label}`);
-            renderAdminPortal();
+        function buildCustomBookingFormEditorHTML(compact = false) {
+            const customFields = db.siteConfig.customBookingFields || [];
+            const idPrefix = compact ? 'wb-bfield' : 'cms-bfield';
+            return `
+                <div class="${compact ? 'bg-white p-4 rounded-xl border border-champagne/35' : 'pt-4 border-t border-charcoal/10'} space-y-3 text-xs">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h4 class="font-bold uppercase tracking-wider text-charcoal">
+                                <i class="fa-solid fa-table-columns text-champagne mr-1.5"></i>Setting Kolom &amp; Menu Form Booking
+                            </h4>
+                            <p class="text-[11px] text-charcoalSoft">Tambah kolom baru, edit label/pilihan dropdown, atur wajib isi, atau geser urutan.</p>
+                        </div>
+                        <span class="px-2.5 py-0.5 rounded-full bg-champagneLight text-champagneDark font-bold">${customFields.length} Kolom</span>
+                    </div>
+
+                    <!-- Form Tambah Kolom Baru -->
+                    <div class="p-3.5 rounded-xl bg-ivory border border-champagne/30 space-y-2.5">
+                        <span class="font-bold text-[11px] uppercase text-champagneDark block">+ Tambah Kolom Form Booking Baru</span>
+                        <div class="grid grid-cols-1 ${compact ? '' : 'sm:grid-cols-2'} gap-2">
+                            <input type="text" id="${idPrefix}-new-label" placeholder="Judul Kolom (mis. Nama Wedding Organizer)" class="px-3 py-2 rounded-lg bg-white border border-charcoal/15">
+                            <select id="${idPrefix}-new-type" onchange="toggleNewBookingFieldOptions('${idPrefix}')" class="px-3 py-2 rounded-lg bg-white border border-charcoal/15 font-semibold">
+                                <option value="text">Teks Singkat (Text)</option>
+                                <option value="textarea">Catatan Panjang (Paragraf)</option>
+                                <option value="select">Pilihan Dropdown (Select)</option>
+                                <option value="date">Tanggal Tambahan (Date)</option>
+                                <option value="number">Angka / Jumlah Tamu (Number)</option>
+                            </select>
+                        </div>
+                        <div id="${idPrefix}-new-placeholder-wrap">
+                            <input type="text" id="${idPrefix}-new-placeholder" placeholder="Teks petunjuk / placeholder (opsional)" class="w-full px-3 py-2 rounded-lg bg-white border border-charcoal/15">
+                        </div>
+                        <div id="${idPrefix}-new-options-wrap" class="hidden">
+                            <input type="text" id="${idPrefix}-new-options" placeholder="Pilihan dropdown pisahkan koma (mis. Akad Saja, Akad & Resepsi, Intimate)" class="w-full px-3 py-2 rounded-lg bg-white border border-charcoal/15">
+                        </div>
+                        <div class="flex items-center justify-between gap-2 pt-1">
+                            <label class="flex items-center gap-2 cursor-pointer font-semibold text-charcoalSoft">
+                                <input type="checkbox" id="${idPrefix}-new-required" class="accent-champagne">
+                                <span>Wajib Diisi (Required)</span>
+                            </label>
+                            <button type="button" onclick="addCustomBookingField('${idPrefix}', ${compact})" class="px-4 py-2 rounded-lg bg-champagne hover:bg-champagneDark text-white font-semibold">
+                                + Tambah Kolom
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Daftar Kolom Form Booking (Bisa Langsung Diedit) -->
+                    <div class="space-y-2.5">
+                        ${customFields.length === 0 ? `
+                            <p class="text-[11px] italic text-charcoalSoft p-3 rounded-lg bg-ivory text-center">Belum ada kolom tambahan. Tambahkan kolom baru di atas.</p>
+                        ` : customFields.map((f, i) => `
+                            <div class="p-3 rounded-xl bg-ivory border border-charcoal/15 space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="font-bold text-charcoal">Kolom #${i + 1}</span>
+                                    <div class="flex items-center gap-1">
+                                        <button type="button" onclick="moveCustomBookingField(${i}, -1, ${compact})" class="px-2 py-0.5 bg-white border border-charcoal/15 rounded hover:border-champagne" title="Geser Naik">&uarr;</button>
+                                        <button type="button" onclick="moveCustomBookingField(${i}, 1, ${compact})" class="px-2 py-0.5 bg-white border border-charcoal/15 rounded hover:border-champagne" title="Geser Turun">&darr;</button>
+                                        <button type="button" onclick="removeCustomBookingField(${i}, ${compact})" class="px-2 py-0.5 bg-red-50 text-red-700 border border-red-200 rounded font-semibold hover:bg-red-600 hover:text-white">Hapus</button>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-1 ${compact ? '' : 'sm:grid-cols-2'} gap-2">
+                                    <div>
+                                        <label class="block text-[10px] text-charcoalSoft mb-0.5">Label Pertanyaan</label>
+                                        <input type="text" value="${f.label}" oninput="updateCustomBookingFieldProp(${i}, 'label', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-charcoal/15 font-semibold">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] text-charcoalSoft mb-0.5">Tipe Input Kolom</label>
+                                        <select onchange="updateCustomBookingFieldProp(${i}, 'type', this.value, ${compact})" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-charcoal/15">
+                                            <option value="text" ${f.type === 'text' ? 'selected' : ''}>Teks Singkat (Text)</option>
+                                            <option value="textarea" ${f.type === 'textarea' ? 'selected' : ''}>Catatan Panjang (Paragraf)</option>
+                                            <option value="select" ${f.type === 'select' ? 'selected' : ''}>Pilihan Dropdown (Select)</option>
+                                            <option value="date" ${f.type === 'date' ? 'selected' : ''}>Tanggal Tambahan (Date)</option>
+                                            <option value="number" ${f.type === 'number' ? 'selected' : ''}>Angka / Jumlah (Number)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                ${f.type === 'select' ? `
+                                    <div>
+                                        <label class="block text-[10px] text-charcoalSoft mb-0.5">Opsi Pilihan Dropdown (pisahkan dengan koma)</label>
+                                        <input type="text" value="${(f.options || []).join(', ')}" oninput="updateCustomBookingFieldOptions(${i}, this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-charcoal/15">
+                                    </div>
+                                ` : `
+                                    <div>
+                                        <label class="block text-[10px] text-charcoalSoft mb-0.5">Placeholder / Petunjuk Pengisian</label>
+                                        <input type="text" value="${f.placeholder || ''}" oninput="updateCustomBookingFieldProp(${i}, 'placeholder', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-charcoal/15">
+                                    </div>
+                                `}
+                                <label class="inline-flex items-center gap-2 cursor-pointer text-[11px] font-semibold text-charcoalSoft pt-0.5">
+                                    <input type="checkbox" ${f.required ? 'checked' : ''} onchange="updateCustomBookingFieldProp(${i}, 'required', this.checked)" class="accent-champagne">
+                                    <span>Kolom ini wajib diisi klien</span>
+                                </label>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleNewBookingFieldOptions(idPrefix) {
+            const typeVal = document.getElementById(`${idPrefix}-new-type`)?.value || 'text';
+            const isSelect = typeVal === 'select';
+            document.getElementById(`${idPrefix}-new-options-wrap`)?.classList.toggle('hidden', !isSelect);
+            document.getElementById(`${idPrefix}-new-placeholder-wrap`)?.classList.toggle('hidden', isSelect);
+        }
+
+        function refreshBookingFieldEditorUI(fromBuilder = false) {
+            if (activePublicPage === 'booking' && activeMainView === 'landing') {
+                renderLandingSections();
+            }
+            if (fromBuilder && isVisualBuilderOpen) renderVisualBuilderDrawer();
+            else if (activeMainView === 'admin') renderAdminPortal();
+        }
+
+        function addCustomBookingField(idPrefix = 'cms-bfield', fromBuilder = false) {
+            const labelInp = document.getElementById(`${idPrefix}-new-label`);
+            const typeSel = document.getElementById(`${idPrefix}-new-type`);
+            const placeholderInp = document.getElementById(`${idPrefix}-new-placeholder`);
+            const optionsInp = document.getElementById(`${idPrefix}-new-options`);
+            const reqChk = document.getElementById(`${idPrefix}-new-required`);
+
+            const label = (labelInp ? labelInp.value : '').trim();
+            if (!label) {
+                showToast('Judul label kolom wajib diisi.', 'error');
+                return;
+            }
+            const type = typeSel ? typeSel.value : 'text';
+            const placeholder = (placeholderInp ? placeholderInp.value : '').trim();
+            const rawOptions = (optionsInp ? optionsInp.value : '').trim();
+            const options = type === 'select'
+                ? rawOptions.split(',').map(s => s.trim()).filter(Boolean)
+                : [];
+
+            if (type === 'select' && options.length === 0) {
+                showToast('Masukkan minimal 1 pilihan dropdown (pisahkan dengan koma).', 'error');
+                return;
+            }
+
+            if (!Array.isArray(db.siteConfig.customBookingFields)) {
+                db.siteConfig.customBookingFields = [];
+            }
+
+            db.siteConfig.customBookingFields.push({
+                id: 'FLD-' + Date.now(),
+                label,
+                type,
+                placeholder,
+                options,
+                required: Boolean(reqChk && reqChk.checked)
+            });
+
+            saveDatabase('Super Admin', `Menambahkan kolom form booking: ${label} (${type})`);
+            showToast(`Kolom "${label}" berhasil ditambahkan ke Form Booking!`);
+            refreshBookingFieldEditorUI(fromBuilder);
+        }
+
+        function updateCustomBookingFieldProp(idx, key, val, refreshUI = false) {
+            const field = db.siteConfig.customBookingFields?.[idx];
+            if (!field) return;
+            field[key] = val;
+            if (key === 'type' && val === 'select' && (!Array.isArray(field.options) || field.options.length === 0)) {
+                field.options = ['Pilihan 1', 'Pilihan 2'];
+            }
+            saveDatabase();
+            if (activePublicPage === 'booking' && activeMainView === 'landing') {
+                renderLandingSections();
+            }
+            if (refreshUI) {
+                if (isVisualBuilderOpen) renderVisualBuilderDrawer();
+                else if (activeMainView === 'admin') renderAdminPortal();
+            }
+        }
+
+        function updateCustomBookingFieldOptions(idx, rawStr) {
+            const field = db.siteConfig.customBookingFields?.[idx];
+            if (!field) return;
+            field.options = rawStr.split(',').map(s => s.trim()).filter(Boolean);
+            saveDatabase();
+            if (activePublicPage === 'booking' && activeMainView === 'landing') {
+                renderLandingSections();
+            }
+        }
+
+        function moveCustomBookingField(idx, dir, fromBuilder = false) {
+            const arr = db.siteConfig.customBookingFields || [];
+            const target = idx + dir;
+            if (target < 0 || target >= arr.length) return;
+            const tmp = arr[idx];
+            arr[idx] = arr[target];
+            arr[target] = tmp;
+            saveDatabase();
+            refreshBookingFieldEditorUI(fromBuilder);
+        }
+
+        function removeCustomBookingField(idx, fromBuilder = false) {
+            const arr = db.siteConfig.customBookingFields || [];
+            const removed = arr[idx];
+            arr.splice(idx, 1);
+            saveDatabase('Super Admin', `Menghapus kolom form booking: ${removed?.label || ''}`);
+            showToast(`Kolom "${removed?.label || ''}" dihapus dari Form Booking.`);
+            refreshBookingFieldEditorUI(fromBuilder);
         }
 
         function copyAppsScriptCode() {
