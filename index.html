@@ -13,6 +13,9 @@
     <!-- Font Awesome 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
+    <!-- QRCode.js untuk Generate QRIS Dinamis Real-Time -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -82,12 +85,6 @@
             overflow-x: hidden;
             transition: background-color 0.3s ease, color 0.3s ease;
         }
-        body {
-            background-color: var(--color-bg);
-            color: var(--color-text);
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            overflow-x: hidden;
-        }
         ::-webkit-scrollbar { width: 7px; height: 7px; }
         ::-webkit-scrollbar-track { background: var(--color-bg-alt); }
         ::-webkit-scrollbar-thumb { background: var(--color-accent); border-radius: 9999px; }
@@ -153,6 +150,14 @@
             background: rgba(255, 255, 255, 0.88);
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
+        }
+
+        /* QR Canvas White Container supaya selalu terbaca scanner walau Dark Mode */
+        #qris-dynamic-canvas img,
+        #qris-dynamic-canvas canvas {
+            margin: 0 auto;
+            display: block;
+            border-radius: 6px;
         }
 
         @media print {
@@ -319,6 +324,11 @@
                         <a href="#top-hero" data-nav-page="home" onclick="openPublicPage('home'); return false;" class="pb-1 border-b border-champagne text-champagneDark">HOME</a>
                         <a href="#showcase" data-nav-page="showcase" onclick="openPublicPage('home', 'showcase'); return false;" class="pb-1 border-b border-transparent hover:border-champagne hover:text-champagneDark transition-colors">SHOWCASE</a>
                         <a href="#reviews" data-nav-page="reviews" onclick="openPublicPage('home', 'reviews'); return false;" class="pb-1 border-b border-transparent hover:border-champagne hover:text-champagneDark transition-colors">ULASAN KLIEN</a>
+                        <a href="#gallery" data-nav-page="gallery" onclick="openPublicPage('home', 'gallery'); return false;" class="pb-1 border-b border-transparent hover:border-champagne hover:text-champagneDark transition-colors">GALLERY</a>
+                        <a href="#booking-menu" data-nav-page="booking" onclick="openPublicPage('booking'); return false;" class="pb-1 border-b border-transparent hover:border-champagne hover:text-champagneDark transition-colors">BOOKING</a>
+                        <a href="#contact" onclick="scrollToContactFooter(event)" class="pb-1 border-b border-transparent hover:border-champagne hover:text-champagneDark transition-colors">CONTACT</a>
+                    </nav>
+
                     <div class="col-span-2 flex items-center justify-end gap-3 text-charcoalSoft">
                         <button type="button" onclick="toggleColorMode()" class="theme-mode-toggle-btn hover:text-champagneDark transition-colors flex items-center gap-1 text-[11px]" title="Ganti Mode Gelap / Terang">
                             <i class="fa-solid fa-moon text-champagne"></i>
@@ -326,7 +336,7 @@
                         </button>
                         <span class="text-charcoal/20">|</span>
                         <button type="button" onclick="openPublicPage('booking')" class="hover:text-charcoal transition-colors">
-                            Booking
+                            QRIS &amp; Booking
                         </button>
                     </div>
                 </div>
@@ -337,7 +347,7 @@
                 <a href="#showcase" data-mobile-page="showcase" onclick="openPublicPage('home', 'showcase'); toggleMobileNav(); return false;" class="block py-1.5 text-charcoal">Showcase Categories</a>
                 <a href="#reviews" data-mobile-page="reviews" onclick="openPublicPage('home', 'reviews'); toggleMobileNav(); return false;" class="block py-1.5 text-charcoal">Ulasan Klien</a>
                 <a href="#gallery" data-mobile-page="gallery" onclick="openPublicPage('home', 'gallery'); toggleMobileNav(); return false;" class="block py-1.5 text-charcoal">Gallery Portfolio</a>
-                <a href="#booking-menu" data-mobile-page="booking" onclick="openPublicPage('booking'); toggleMobileNav(); return false;" class="block py-1.5 text-charcoal">Menu Booking &amp; Drive</a>
+                <a href="#booking-menu" data-mobile-page="booking" onclick="openPublicPage('booking'); toggleMobileNav(); return false;" class="block py-1.5 text-charcoal">Menu Booking &amp; QRIS</a>
                 <a href="#contact" onclick="scrollToContactFooter(event); toggleMobileNav();" class="block py-1.5 text-charcoal">Contact</a>
             </div>
         </header>
@@ -364,7 +374,7 @@
                     <h4 class="uppercase tracking-[0.2em] text-charcoal font-semibold mb-3">Quick Access</h4>
                     <div class="flex flex-wrap gap-2">
                         <button type="button" onclick="openPublicPage('booking')" class="px-4 py-2 bg-champagne text-white text-[11px] uppercase tracking-wider hover:bg-champagneDark transition-colors">
-                            Menu Booking
+                            Menu Booking &amp; QRIS
                         </button>
                         <button type="button" onclick="openAuthModal('client')" class="px-4 py-2 border border-charcoal/20 hover:border-champagne text-charcoal text-[11px] uppercase tracking-wider transition-colors">
                             Portal Lacak Klien
@@ -595,7 +605,10 @@
     <!-- JAVASCRIPT APPLICATION ENGINE                                         -->
     <!-- ===================================================================== -->
     <script>
-        const STORAGE_KEY = 'oloris_picture_unified_db_v7';
+        const STORAGE_KEY = 'oloris_picture_unified_db_v8';
+
+        // Sample Valid EMVCo QRIS Static String (Demo Merchant Oloris Picture Surabaya)
+        const DEFAULT_STATIC_QRIS_PAYLOAD = '00020101021126610014ID.CO.QRIS.WWW01189360091400001234560215ID10203040506070303UMI51440014ID.CO.QRIS.WWW0215ID10203040506070303UMI5204722153033605802ID5914OLORIS PICTURE6008SURABAYA61056011162070703A016304B12F';
 
         const PROCESS_STAGES = [
             { step: 1, title: 'Booking & DP Terkonfirmasi', desc: 'Jadwal & tim dikunci.' },
@@ -822,6 +835,11 @@
                 bankName: 'BCA (Bank Central Asia)',
                 bankAccountNumber: '8290-4512-88',
                 bankAccountHolder: 'a.n. Giofani / Oloris Picture Studio',
+                qrisEnabled: true,
+                qrisMerchantName: 'OLORIS PICTURE STUDIO',
+                qrisNmid: 'ID1020304050607',
+                qrisStaticPayload: DEFAULT_STATIC_QRIS_PAYLOAD,
+                qrisStaticImageUrl: '',
                 googleDriveMasterUrl: 'https://drive.google.com/drive/folders/1OLORIS_PICTURE_STUDIO_MASTER',
                 googleCalendarEmail: 'olorispictures@gmail.com',
                 calendarEventPrefix: '[OLORIS PICTURE]',
@@ -917,7 +935,8 @@
                     stage: 4,
                     totalAmount: 14000000,
                     paidAmount: 7000000,
-                    paymentStatus: 'DP 50% Lunas',
+                    paymentStatus: 'DP 50% Lunas (QRIS)',
+                    paymentMethod: 'QRIS Otomatis',
                     transferProof: '',
                     transferProofName: '',
                     addons: ['Drone Aerial Documentation'],
@@ -958,6 +977,7 @@
                     totalAmount: 8500000,
                     paidAmount: 8500000,
                     paymentStatus: 'Lunas 100%',
+                    paymentMethod: 'Transfer Bank',
                     transferProof: '',
                     transferProofName: '',
                     addons: [],
@@ -987,7 +1007,7 @@
                 }
             ],
             auditLogs: [
-                { timestamp: '30 Nov 2026, 20:00', actor: 'Sistem Oloris Picture', action: 'Database Oloris Picture Studio & ERP berhasil dimuat.' }
+                { timestamp: '30 Nov 2026, 20:00', actor: 'Sistem Oloris Picture', action: 'Database Oloris Picture Studio, QRIS Dinamis & ERP berhasil dimuat.' }
             ]
         };
 
@@ -1013,6 +1033,142 @@
         let editingProjectCode = null;
         let pendingDeleteProjectCode = null;
         let pendingTargetRole = null;
+        let activePaymentMethodTab = 'qris'; // 'qris' atau 'bank'
+        let lastGeneratedDynamicQrisString = '';
+
+        // =====================================================================
+        // DYNAMIC QRIS EMVCo GENERATOR (CRC-16/CCITT-FALSE)
+        // =====================================================================
+        function computeQrisCRC16(str) {
+            let crc = 0xFFFF;
+            for (let c = 0; c < str.length; c++) {
+                crc ^= str.charCodeAt(c) << 8;
+                for (let i = 0; i < 8; i++) {
+                    if (crc & 0x8000) {
+                        crc = (crc << 1) ^ 0x1021;
+                    } else {
+                        crc = crc << 1;
+                    }
+                }
+            }
+            let hex = (crc & 0xFFFF).toString(16).toUpperCase();
+            return hex.padStart(4, '0');
+        }
+
+        function buildDynamicQrisString(staticQris, amount) {
+            let base = (staticQris || '').trim();
+            if (!base || base.length < 20) {
+                base = DEFAULT_STATIC_QRIS_PAYLOAD;
+            }
+            // Hapus CRC lama (tag 6304XXXX di akhir)
+            const idx63 = base.lastIndexOf('6304');
+            if (idx63 > 10) {
+                base = base.substring(0, idx63);
+            }
+            // Ubah Point of Initiation Method dari 010211 (Static) menjadi 010212 (Dynamic)
+            if (base.includes('010211')) {
+                base = base.replace('010211', '010212');
+            }
+            // Sisipkan Tag 54 (Transaction Amount) sebelum Tag 5802ID (Country Code)
+            const cleanAmount = String(Math.max(1000, Math.round(Number(amount) || 0)));
+            const tag54 = '54' + String(cleanAmount.length).padStart(2, '0') + cleanAmount;
+
+            let withoutCrc = '';
+            if (base.includes('5802ID')) {
+                // Bersihkan tag 54 lama jika sudah ada
+                base = base.replace(/54\d{2}\d+(?=5802ID)/, '');
+                withoutCrc = base.replace('5802ID', tag54 + '5802ID') + '6304';
+            } else {
+                withoutCrc = base + tag54 + '6304';
+            }
+            const crc = computeQrisCRC16(withoutCrc);
+            return withoutCrc + crc;
+        }
+
+        function renderDynamicQrisCode(amount) {
+            const canvasBox = document.getElementById('qris-dynamic-canvas');
+            const amountBadge = document.getElementById('qris-dynamic-amount-badge');
+            const bSet = db.siteConfig.bookingSettings || DEFAULT_SITE_CONFIG.bookingSettings;
+
+            if (amountBadge) {
+                amountBadge.textContent = formatRupiah(amount);
+            }
+            if (!canvasBox) return;
+
+            // Jika Admin memilih memakai gambar QRIS statis khusus dan string statis dikosongkan
+            if (bSet.qrisStaticImageUrl && bSet.qrisStaticImageUrl.trim() && !(bSet.qrisStaticPayload || '').trim()) {
+                canvasBox.innerHTML = `<img src="${bSet.qrisStaticImageUrl}" alt="QRIS Oloris Picture" class="w-44 h-44 object-contain mx-auto">`;
+                lastGeneratedDynamicQrisString = '';
+                return;
+            }
+
+            const qrisPayload = buildDynamicQrisString(bSet.qrisStaticPayload || DEFAULT_STATIC_QRIS_PAYLOAD, amount);
+            lastGeneratedDynamicQrisString = qrisPayload;
+            canvasBox.innerHTML = '';
+
+            if (typeof QRCode !== 'undefined') {
+                new QRCode(canvasBox, {
+                    text: qrisPayload,
+                    width: 176,
+                    height: 176,
+                    colorDark: '#1E1E1E',
+                    colorLight: '#FFFFFF',
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+            } else {
+                canvasBox.innerHTML = `<div class="p-4 text-[11px] font-mono break-all bg-ivory text-charcoal">${qrisPayload}</div>`;
+            }
+        }
+
+        function downloadDynamicQrisImage() {
+            const canvas = document.querySelector('#qris-dynamic-canvas canvas');
+            const img = document.querySelector('#qris-dynamic-canvas img');
+            let dataUrl = '';
+            if (canvas) {
+                dataUrl = canvas.toDataURL('image/png');
+            } else if (img && img.src) {
+                dataUrl = img.src;
+            }
+            if (!dataUrl) {
+                showToast('Kode QRIS sedang disiapkan, coba sesaat lagi.', 'error');
+                return;
+            }
+            const a = document.createElement('a');
+            a.href = dataUrl;
+            a.download = `QRIS-DP-OlorisPicture-${Date.now()}.png`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            showToast('Gambar QRIS DP berhasil diunduh ke galeri/perangkat Anda!');
+        }
+
+        function switchBookingPaymentMethod(method) {
+            activePaymentMethodTab = method;
+            const isQris = method === 'qris';
+            const btnQris = document.getElementById('pay-tab-qris');
+            const btnBank = document.getElementById('pay-tab-bank');
+            const panelQris = document.getElementById('pay-panel-qris');
+            const panelBank = document.getElementById('pay-panel-bank');
+            const methodInput = document.getElementById('booking-payment-method');
+
+            if (methodInput) methodInput.value = isQris ? 'QRIS Otomatis' : 'Transfer Bank';
+            if (panelQris) panelQris.classList.toggle('hidden', !isQris);
+            if (panelBank) panelBank.classList.toggle('hidden', isQris);
+
+            if (btnQris) {
+                btnQris.className = isQris
+                    ? 'flex-1 py-2.5 px-3 bg-charcoal text-white text-[11px] font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5'
+                    : 'flex-1 py-2.5 px-3 bg-white text-charcoalSoft hover:text-charcoal text-[11px] font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5';
+            }
+            if (btnBank) {
+                btnBank.className = !isQris
+                    ? 'flex-1 py-2.5 px-3 bg-charcoal text-white text-[11px] font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5'
+                    : 'flex-1 py-2.5 px-3 bg-white text-charcoalSoft hover:text-charcoal text-[11px] font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5';
+            }
+            if (isQris) {
+                recalculateBookingTotal();
+            }
+        }
 
         function loadDatabase() {
             try {
@@ -1108,7 +1264,6 @@
                 '      clientFolder.createFolder("03_VIDEO_TEASER");',
                 '      const folderUrl = clientFolder.getUrl();',
                 '',
-                '      // Otomatis catat jadwal ke Google Calendar ' + studioEmail,
                 '      let calendarStatus = "Skipped";',
                 '      try {',
                 '        const parts = (p.eventDate || "").split("-");',
@@ -1116,7 +1271,7 @@
                 '          const startDate = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));',
                 '          const endDate = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]) + 1);',
                 '          const calTitle = "[" + STUDIO_BRAND + "] " + p.clientName + " - " + p.packageName;',
-                '          const calDesc = "Kode Lacak: " + p.code + "\\nPaket: " + p.packageName + "\\nWhatsApp: " + p.whatsapp + "\\nEmail: " + (p.email || "-") + "\\nGoogle Drive: " + folderUrl;',
+                '          const calDesc = "Kode Lacak: " + p.code + "\\nPaket: " + p.packageName + "\\nMetode Bayar: " + (p.paymentMethod || "QRIS") + "\\nWhatsApp: " + p.whatsapp + "\\nEmail: " + (p.email || "-") + "\\nGoogle Drive: " + folderUrl;',
                 '          const calOptions = { location: p.location || "", description: calDesc };',
                 '          if (p.email) calOptions.guests = p.email;',
                 '          CalendarApp.getDefaultCalendar().createAllDayEvent(calTitle, startDate, endDate, calOptions);',
@@ -1124,11 +1279,11 @@
                 '        }',
                 '      } catch (calErr) { calendarStatus = calErr.toString(); }',
                 '',
-                '      // Kirim notifikasi Gmail otomatis ke ' + studioEmail,
                 '      const subject = "[" + STUDIO_BRAND + "] Booking Baru: " + p.clientName + " (" + p.code + ")";',
                 '      const htmlBody = "<h3>Reservasi Baru " + STUDIO_BRAND + "</h3>" +',
                 '        "<p><b>Kode Lacak:</b> " + p.code + "</p>" +',
                 '        "<p><b>Nama Pasangan:</b> " + p.clientName + "</p>" +',
+                '        "<p><b>Metode Pembayaran:</b> " + (p.paymentMethod || "QRIS Otomatis") + " (" + p.paymentStatus + ")</p>" +',
                 '        "<p><b>WhatsApp:</b> " + p.whatsapp + "</p>" +',
                 '        "<p><b>Email Klien:</b> " + (p.email || "-") + "</p>" +',
                 '        "<p><b>Paket Layanan:</b> " + p.packageName + "</p>" +',
@@ -1475,6 +1630,8 @@
 
             if (activePublicPage === 'booking') {
                 container.innerHTML = buildUnifiedBookingSectionHTML(cfg, true);
+                const qrisEnabled = cfg.bookingSettings?.qrisEnabled !== false;
+                activePaymentMethodTab = qrisEnabled ? 'qris' : 'bank';
                 recalculateBookingTotal();
                 return;
             }
@@ -1549,7 +1706,7 @@
                                 <span>Cek Ketersediaan &amp; Pricelist</span>
                             </a>
                             <button type="button" onclick="openPublicPage('booking')" class="px-6 py-3 bg-white/15 hover:bg-champagne text-white border border-white/40 hover:border-champagne text-[11px] font-semibold uppercase tracking-[0.2em] backdrop-blur-sm transition-all">
-                                Booking Tanggal Sesi
+                                Booking &amp; QRIS DP
                             </button>
                         </div>
                     </div>
@@ -1839,6 +1996,8 @@
         function buildUnifiedBookingSectionHTML(cfg, standalone = false) {
             const bSet = cfg.bookingSettings || DEFAULT_SITE_CONFIG.bookingSettings;
             const customFields = cfg.customBookingFields || [];
+            const qrisEnabled = bSet.qrisEnabled !== false;
+
             return `
                 <section id="booking-menu" class="bg-ivoryWarm border-t border-charcoal/10 py-14 sm:py-20 fade-in">
                     <div class="max-w-5xl mx-auto px-4 sm:px-8 space-y-10">
@@ -1854,9 +2013,9 @@
                         ` : ''}
                         <div class="text-center max-w-2xl mx-auto space-y-3">
                             <span class="text-[11px] uppercase tracking-[0.3em] text-champagne font-semibold">One-Step Studio Reservation</span>
-                            <h2 class="font-serif text-3xl sm:text-5xl font-normal uppercase tracking-[0.16em] text-charcoal">Booking &amp; Google Drive Sync</h2>
+                            <h2 class="font-serif text-3xl sm:text-5xl font-normal uppercase tracking-[0.16em] text-charcoal">Booking, QRIS &amp; Drive Sync</h2>
                             <div class="gold-hairline w-28 mx-auto my-2"></div>
-                            <p class="text-xs sm:text-sm text-charcoalSoft">Satu formulir terpadu: otomatis membuat Kode Lacak Klien, menghubungkan Folder Google Drive, dan menyinkronkan jadwal ke Google Calendar (${bSet.googleCalendarEmail}).</p>
+                            <p class="text-xs sm:text-sm text-charcoalSoft">Satu formulir terpadu: otomatis menghasilkan QRIS DP dengan nominal sesuai paket, membuat Kode Lacak Klien, dan menyinkronkan jadwal ke Google Drive &amp; Calendar (${bSet.googleCalendarEmail}).</p>
                         </div>
 
                         <div class="bg-white p-6 sm:p-10 border border-champagne/25 shadow-xl space-y-8">
@@ -1933,16 +2092,53 @@
                                     </div>
                                 </div>
 
-                                <!-- Nomor Rekening Studio & Upload Bukti Transfer DP -->
+                                <!-- PEMBAYARAN DP OTOMATIS: QRIS DINAMIS & TRANSFER BANK -->
                                 <div class="pt-4 border-t border-charcoal/10 grid grid-cols-1 md:grid-cols-2 gap-5 text-xs">
-                                    <div class="p-5 bg-ivory border border-champagne/40 space-y-3">
+                                    <div class="p-5 bg-ivory border border-champagne/40 space-y-4">
                                         <div class="flex items-center justify-between">
                                             <span class="text-[11px] font-bold uppercase tracking-wider text-champagneDark">
-                                                <i class="fa-solid fa-building-columns mr-1.5"></i>Rekening Pembayaran DP
+                                                <i class="fa-solid fa-qrcode mr-1.5"></i>Metode Pembayaran DP
                                             </span>
-                                            <span class="px-2.5 py-0.5 bg-champagneLight text-champagneDark text-[10px] font-semibold">Transfer Resmi</span>
+                                            <span class="px-2.5 py-0.5 bg-emerald-700 text-white text-[10px] font-semibold">Nominal Otomatis</span>
                                         </div>
-                                        <div class="space-y-1">
+
+                                        <input type="hidden" id="booking-payment-method" value="${qrisEnabled ? 'QRIS Otomatis' : 'Transfer Bank'}">
+
+                                        ${qrisEnabled ? `
+                                            <div class="flex border border-charcoal/15 overflow-hidden">
+                                                <button type="button" id="pay-tab-qris" onclick="switchBookingPaymentMethod('qris')" class="flex-1 py-2.5 px-3 bg-charcoal text-white text-[11px] font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5">
+                                                    <i class="fa-solid fa-qrcode"></i> QRIS Otomatis
+                                                </button>
+                                                <button type="button" id="pay-tab-bank" onclick="switchBookingPaymentMethod('bank')" class="flex-1 py-2.5 px-3 bg-white text-charcoalSoft hover:text-charcoal text-[11px] font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5">
+                                                    <i class="fa-solid fa-building-columns"></i> Transfer Bank
+                                                </button>
+                                            </div>
+                                        ` : ''}
+
+                                        <!-- Panel QRIS Otomatis (Nominal Tersinkron Real-Time) -->
+                                        <div id="pay-panel-qris" class="${qrisEnabled ? '' : 'hidden'} p-4 bg-white border border-charcoal/15 text-center space-y-2.5">
+                                            <div class="flex items-center justify-between text-[10px] uppercase tracking-wider text-charcoalSoft border-b border-charcoal/10 pb-2">
+                                                <span class="font-bold text-charcoal">QRIS • GPN / BI</span>
+                                                <span>NMID: ${bSet.qrisNmid || 'ID1020304050607'}</span>
+                                            </div>
+                                            <p class="text-[11px] font-bold text-charcoal">${bSet.qrisMerchantName || 'OLORIS PICTURE STUDIO'}</p>
+                                            <div id="qris-dynamic-canvas" class="p-2.5 bg-white inline-block border border-charcoal/10 mx-auto"></div>
+                                            <div>
+                                                <span class="text-[10px] uppercase tracking-wider text-charcoalSoft block">Nominal DP Otomatis Terisi:</span>
+                                                <strong id="qris-dynamic-amount-badge" class="font-mono text-base font-bold text-emerald-700">Rp 0</strong>
+                                            </div>
+                                            <div class="pt-1 flex items-center justify-center gap-2">
+                                                <button type="button" onclick="downloadDynamicQrisImage()" class="px-3 py-1.5 bg-ivoryWarm hover:bg-champagne hover:text-white border border-charcoal/15 text-[10px] font-semibold uppercase tracking-wider transition-colors">
+                                                    <i class="fa-solid fa-download mr-1"></i> Simpan QRIS
+                                                </button>
+                                            </div>
+                                            <p class="text-[10px] text-charcoalSoft leading-relaxed">
+                                                Scan menggunakan <strong>BCA Mobile, Livin' Mandiri, GoPay, OVO, DANA, ShopeePay</strong>. Nominal DP langsung terisi otomatis!
+                                            </p>
+                                        </div>
+
+                                        <!-- Panel Transfer Bank Manual -->
+                                        <div id="pay-panel-bank" class="${qrisEnabled ? 'hidden' : ''} space-y-2">
                                             <p class="text-xs font-semibold text-charcoal">${bSet.bankName || 'BCA (Bank Central Asia)'}</p>
                                             <div class="flex items-center justify-between gap-2 p-2.5 bg-white border border-charcoal/15">
                                                 <span id="studio-bank-acc-num" class="font-mono text-base font-bold tracking-wider text-charcoal">${bSet.bankAccountNumber || '8290-4512-88'}</span>
@@ -1954,19 +2150,26 @@
                                         </div>
                                     </div>
 
-                                    <div class="p-5 bg-ivory border border-charcoal/15 space-y-3">
-                                        <label class="block text-[11px] font-bold uppercase tracking-wider text-charcoalSoft">
-                                            <i class="fa-solid fa-receipt text-champagne mr-1.5"></i>Upload Foto Bukti Transfer DP (Opsional)
-                                        </label>
-                                        <input type="file" id="booking-transfer-file" accept="image/*" onchange="handleBookingTransferProofUpload(this)" class="w-full text-[11px] bg-white border border-charcoal/15 p-2 cursor-pointer">
-                                        <input type="hidden" id="booking-transfer-dataurl" value="">
-                                        <input type="hidden" id="booking-transfer-filename" value="">
-                                        <div id="booking-transfer-preview-box" class="hidden flex items-center gap-3 p-2.5 bg-white border border-emerald-200">
-                                            <img id="booking-transfer-preview-img" src="" alt="Bukti Transfer" class="w-14 h-14 object-cover border border-charcoal/15">
-                                            <div class="min-w-0 flex-1">
-                                                <span id="booking-transfer-preview-name" class="text-[11px] font-semibold text-emerald-800 block truncate"></span>
-                                                <button type="button" onclick="clearBookingTransferProof()" class="text-[10px] text-red-700 hover:underline mt-0.5">Hapus foto</button>
+                                    <div class="p-5 bg-ivory border border-charcoal/15 flex flex-col justify-between space-y-4">
+                                        <div class="space-y-3">
+                                            <label class="block text-[11px] font-bold uppercase tracking-wider text-charcoalSoft">
+                                                <i class="fa-solid fa-receipt text-champagne mr-1.5"></i>Upload Screenshot / Struk Pembayaran QRIS atau Transfer
+                                            </label>
+                                            <input type="file" id="booking-transfer-file" accept="image/*" onchange="handleBookingTransferProofUpload(this)" class="w-full text-[11px] bg-white border border-charcoal/15 p-2 cursor-pointer">
+                                            <input type="hidden" id="booking-transfer-dataurl" value="">
+                                            <input type="hidden" id="booking-transfer-filename" value="">
+                                            <div id="booking-transfer-preview-box" class="hidden flex items-center gap-3 p-2.5 bg-white border border-emerald-200">
+                                                <img id="booking-transfer-preview-img" src="" alt="Bukti Bayar" class="w-14 h-14 object-cover border border-charcoal/15">
+                                                <div class="min-w-0 flex-1">
+                                                    <span id="booking-transfer-preview-name" class="text-[11px] font-semibold text-emerald-800 block truncate"></span>
+                                                    <button type="button" onclick="clearBookingTransferProof()" class="text-[10px] text-red-700 hover:underline mt-0.5">Hapus foto</button>
+                                                </div>
                                             </div>
+                                        </div>
+
+                                        <div class="p-3.5 bg-white border border-champagne/25 text-[11px] text-charcoalSoft space-y-1">
+                                            <strong class="text-charcoal block"><i class="fa-solid fa-shield-check text-emerald-700 mr-1"></i>Konfirmasi Instan:</strong>
+                                            <span>Setelah melakukan scan QRIS atau transfer DP, unggah bukti pembayaran dan klik <strong>Kirim Booking</strong> untuk langsung mengunci tanggal pemotretan Anda.</span>
                                         </div>
                                     </div>
                                 </div>
@@ -1975,7 +2178,7 @@
                                     <div>
                                         <span class="text-[11px] uppercase tracking-wider text-charcoalSoft block">Total Estimasi Paket &amp; Add-Ons</span>
                                         <strong id="booking-total-display" class="font-serif text-3xl text-charcoal">Rp 0</strong>
-                                        <span id="booking-dp-display" class="text-xs text-champagneDark block mt-0.5">Estimasi DP (${bSet.dpPercentage}%): Rp 0</span>
+                                        <span id="booking-dp-display" class="text-xs text-champagneDark font-semibold block mt-0.5">Estimasi DP (${bSet.dpPercentage}%): Rp 0</span>
                                     </div>
                                     <button type="submit" class="px-8 py-4 bg-champagne hover:bg-champagneDark text-white text-xs font-semibold uppercase tracking-[0.22em] transition-colors shadow-lg">
                                         Kirim Booking &amp; Sinkron Drive
@@ -2025,7 +2228,7 @@
                     if (prevImg) prevImg.src = compressed;
                     if (prevName) prevName.textContent = file.name;
                     if (prevBox) prevBox.classList.remove('hidden');
-                    showToast(`Bukti transfer "${file.name}" siap dilampirkan!`);
+                    showToast(`Bukti pembayaran "${file.name}" siap dilampirkan!`);
                 };
                 img.src = evt.target.result;
             };
@@ -2058,6 +2261,9 @@
             const dpEl = document.getElementById('booking-dp-display');
             if (totalEl) totalEl.textContent = formatRupiah(total);
             if (dpEl) dpEl.textContent = `Estimasi DP (${dpPct}%): ${formatRupiah(dp)}`;
+
+            // Perbarui kode QRIS Dinamis sesuai nominal DP terkini
+            renderDynamicQrisCode(dp);
         }
 
         function buildGoogleCalendarLink(proj) {
@@ -2065,7 +2271,7 @@
             const title = encodeURIComponent(`${bSet.calendarEventPrefix || '[OLORIS PICTURE]'} ${proj.clientName} - ${proj.packageName}`);
             const cleanDate = (proj.eventDate || '2026-12-12').replace(/-/g, '');
             const details = encodeURIComponent(
-                `Kode Lacak: ${proj.code}\nPasangan: ${proj.clientName}\nPaket: ${proj.packageName}\nWhatsApp: ${proj.whatsapp}\nGoogle Drive: ${proj.driveLinks?.rawPreview || bSet.googleDriveMasterUrl}`
+                `Kode Lacak: ${proj.code}\nPasangan: ${proj.clientName}\nPaket: ${proj.packageName}\nMetode Bayar: ${proj.paymentMethod || 'QRIS Otomatis'}\nWhatsApp: ${proj.whatsapp}\nGoogle Drive: ${proj.driveLinks?.rawPreview || bSet.googleDriveMasterUrl}`
             );
             const location = encodeURIComponent(proj.location || '');
             const addGuest = encodeURIComponent(bSet.googleCalendarEmail || 'olorispictures@gmail.com');
@@ -2082,6 +2288,7 @@
             const packageName = pkgSel.value;
             const pkgPrice = Number(pkgSel.options[pkgSel.selectedIndex]?.dataset.price || 0);
             const location = document.getElementById('booking-location').value.trim();
+            const paymentMethod = document.getElementById('booking-payment-method')?.value || 'QRIS Otomatis';
             let driveUrlInput = document.getElementById('booking-drive-url').value.trim();
             if (driveUrlInput && !/^https?:\/\//i.test(driveUrlInput)) {
                 driveUrlInput = 'https://' + driveUrlInput;
@@ -2104,6 +2311,9 @@
             const prefix = db.siteConfig.bookingSettings?.codePrefix || 'OLR';
             const newCode = `${prefix}-${Math.floor(1000 + Math.random() * 9000)}`;
             const masterDrive = db.siteConfig.bookingSettings?.googleDriveMasterUrl || 'https://drive.google.com';
+            const totalAmount = pkgPrice + addonPrice;
+            const dpPct = Number(db.siteConfig.bookingSettings?.dpPercentage || 30);
+            const estimatedDp = Math.round(totalAmount * (dpPct / 100));
 
             const newProj = {
                 code: newCode,
@@ -2114,9 +2324,12 @@
                 eventDate,
                 location,
                 stage: 1,
-                totalAmount: pkgPrice + addonPrice,
+                totalAmount,
                 paidAmount: 0,
-                paymentStatus: transferProof ? 'Bukti DP Diunggah (Menunggu Verifikasi)' : 'Menunggu Verifikasi DP',
+                paymentMethod,
+                paymentStatus: transferProof
+                    ? `Bukti ${paymentMethod} Diunggah (Verifikasi DP ${formatRupiah(estimatedDp)})`
+                    : `Menunggu Pembayaran DP (${paymentMethod})`,
                 transferProof,
                 transferProofName,
                 addons,
@@ -2133,7 +2346,7 @@
                     submittedAt: '',
                     status: 'Menunggu Sesi Pemotretan'
                 },
-                studioNote: 'Terima kasih telah melakukan reservasi! Tim admin akan segera memverifikasi jadwal & folder Google Drive Anda.',
+                studioNote: 'Terima kasih telah melakukan reservasi! Tim admin akan segera memverifikasi pembayaran DP & folder Google Drive Anda.',
                 crew: {
                     leadPhotographer: 'Belum Ditugaskan',
                     secondPhotographer: 'Belum Ditugaskan',
@@ -2144,7 +2357,7 @@
             };
 
             db.projects.unshift(newProj);
-            saveDatabase('Booking Publik', `Reservasi baru masuk: ${clientName} (${newCode})`);
+            saveDatabase('Booking Publik', `Reservasi baru masuk: ${clientName} (${newCode}) via ${paymentMethod}`);
             applySiteThemeAndHeader();
             await triggerAppsScriptBookingAutomation(newProj);
 
@@ -2154,7 +2367,7 @@
             recalculateBookingTotal();
 
             const calUrl = buildGoogleCalendarLink(newProj);
-            const waText = encodeURIComponent(`Halo ${db.siteConfig.brandName}, saya *${clientName}* telah melakukan booking paket *${packageName}* untuk tanggal *${eventDate}* di *${location}*.\nKode Lacak: *${newCode}*`);
+            const waText = encodeURIComponent(`Halo ${db.siteConfig.brandName}, saya *${clientName}* telah melakukan booking paket *${packageName}* untuk tanggal *${eventDate}* di *${location}*.\nKode Lacak: *${newCode}*\nMetode DP: *${paymentMethod}* (${formatRupiah(estimatedDp)})`);
             const waUrl = `https://wa.me/${db.siteConfig.whatsappNumber}?text=${waText}`;
 
             const box = document.getElementById('booking-success-box');
@@ -2165,7 +2378,7 @@
                         <strong class="text-sm text-emerald-900"><i class="fa-solid fa-circle-check mr-1.5"></i>Booking Berhasil Tercatat &amp; Terhubung Google Drive!</strong>
                         <span class="font-mono font-bold px-3 py-1 bg-charcoal text-champagneLight">Kode Lacak: ${newCode}</span>
                     </div>
-                    <p class="text-emerald-800">Gunakan kode <strong>${newCode}</strong> untuk memantau progres editing &amp; Google Drive Anda kapan saja.</p>
+                    <p class="text-emerald-800">Metode DP dipilih: <strong>${paymentMethod}</strong> (${formatRupiah(estimatedDp)}). Gunakan kode <strong>${newCode}</strong> untuk memantau status verifikasi &amp; Google Drive Anda.</p>
                     <div class="flex flex-wrap gap-3 pt-1">
                         <a href="${calUrl}" target="_blank" rel="noopener" class="px-4 py-2.5 bg-charcoal text-white font-semibold uppercase tracking-wider">
                             <i class="fa-regular fa-calendar-plus mr-1.5"></i> Simpan ke Google Calendar
@@ -2202,6 +2415,7 @@
             const rawText = proj.photoSelection?.selectedFilenamesText || '';
             const countFiles = rawText.split(/[\n,;]+/).map(s => s.trim()).filter(Boolean).length;
             const quota = proj.photoSelection?.quota || 100;
+            const remainingBalance = Math.max(0, Number(proj.totalAmount || 0) - Number(proj.paidAmount || 0));
 
             container.innerHTML = `
                 <div class="bg-white p-6 sm:p-8 border border-charcoal/10 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -2209,6 +2423,10 @@
                         <span class="text-[11px] uppercase tracking-[0.25em] text-champagne font-bold">Client Production Tracker</span>
                         <h1 class="font-serif text-3xl sm:text-4xl text-charcoal mt-1">${proj.clientName}</h1>
                         <p class="text-xs text-charcoalSoft mt-1">${proj.packageName} &bull; ${proj.eventDate} &bull; ${proj.location}</p>
+                        <div class="mt-2 inline-flex flex-wrap items-center gap-2 text-[11px]">
+                            <span class="px-2.5 py-0.5 bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold">${proj.paymentStatus}</span>
+                            ${remainingBalance > 0 ? `<span class="px-2.5 py-0.5 bg-ivoryWarm text-charcoal font-semibold">Sisa Pelunasan: ${formatRupiah(remainingBalance)}</span>` : ''}
+                        </div>
                     </div>
                     <div class="flex flex-wrap gap-2">
                         <a href="${buildGoogleCalendarLink(proj)}" target="_blank" rel="noopener" class="px-4 py-2.5 bg-ivory border border-charcoal/15 text-xs font-semibold text-charcoal hover:border-champagne">
@@ -2580,7 +2798,7 @@
                 { id: 'press_logos', label: '3. Press & Partner' },
                 { id: 'sections', label: '4. Tata Letak' },
                 { id: 'reviews', label: '5. Ulasan Klien' },
-                { id: 'booking', label: '6. Drive & Cal' }
+                { id: 'booking', label: '6. QRIS & Drive' }
             ];
 
             tabsBar.innerHTML = tabs.map(t => `
@@ -2708,14 +2926,22 @@
                 const bSet = cfg.bookingSettings;
                 body.innerHTML = `
                     <div class="bg-white p-4 rounded-xl border border-charcoal/10 space-y-3 text-xs">
-                        <h4 class="font-bold uppercase text-charcoal">Integrasi Google Drive &amp; Calendar</h4>
+                        <h4 class="font-bold uppercase text-charcoal">Pengaturan QRIS Otomatis &amp; Drive</h4>
+                        <label class="p-2.5 rounded-lg bg-ivory border border-charcoal/10 flex items-center justify-between cursor-pointer">
+                            <span class="font-semibold">Aktifkan Pembayaran QRIS Otomatis</span>
+                            <input type="checkbox" ${bSet.qrisEnabled !== false ? 'checked' : ''} onchange="db.siteConfig.bookingSettings.qrisEnabled=this.checked; renderLandingSections(); saveDatabase();">
+                        </label>
+                        <div>
+                            <label class="block text-[11px] text-charcoalSoft mb-1">Nama Merchant QRIS</label>
+                            <input type="text" value="${bSet.qrisMerchantName || 'OLORIS PICTURE STUDIO'}" oninput="db.siteConfig.bookingSettings.qrisMerchantName=this.value; renderLandingSections(); saveDatabase();" class="w-full px-3 py-2 rounded-lg bg-ivory border border-charcoal/15">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-charcoalSoft mb-1">Payload String QRIS Statis (Untuk Nominal Otomatis)</label>
+                            <textarea rows="2" oninput="db.siteConfig.bookingSettings.qrisStaticPayload=this.value.trim(); renderLandingSections(); saveDatabase();" class="w-full px-3 py-2 rounded-lg bg-ivory border border-charcoal/15 font-mono text-[10px]">${bSet.qrisStaticPayload || ''}</textarea>
+                        </div>
                         <div>
                             <label class="block text-[11px] text-charcoalSoft mb-1">URL Folder Induk Google Drive</label>
                             <input type="url" value="${bSet.googleDriveMasterUrl}" oninput="db.siteConfig.bookingSettings.googleDriveMasterUrl=this.value; renderLandingSections(); saveDatabase();" class="w-full px-3 py-2 rounded-lg bg-ivory border border-charcoal/15">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] text-charcoalSoft mb-1">Email Google Calendar Studio</label>
-                            <input type="email" value="${bSet.googleCalendarEmail}" oninput="db.siteConfig.bookingSettings.googleCalendarEmail=this.value; renderLandingSections(); saveDatabase();" class="w-full px-3 py-2 rounded-lg bg-ivory border border-charcoal/15">
                         </div>
                         <div>
                             <label class="block text-[11px] text-charcoalSoft mb-1">Persentase DP Default (%)</label>
@@ -2844,7 +3070,7 @@
                 navItems.push({ id: 'crew', icon: 'fa-users-gear', label: 'Jadwal & Penugasan Kru' });
             }
             if (role === 'superadmin' || role === 'finance') {
-                navItems.push({ id: 'finance', icon: 'fa-file-invoice-dollar', label: 'Keuangan, Invoice & Laba' });
+                navItems.push({ id: 'finance', icon: 'fa-file-invoice-dollar', label: 'Keuangan, QRIS & Laba' });
             }
             if (role === 'production') {
                 navItems.push({ id: 'production_work', icon: 'fa-camera-retro', label: 'Jadwal Klien & Upload Drive' });
@@ -3160,7 +3386,7 @@
                                                     <h4 class="font-serif text-2xl font-semibold text-charcoal">${p.clientName}</h4>
                                                     <span class="text-xs text-charcoalSoft">&bull; ${p.packageName} (${p.eventDate})</span>
                                                 </div>
-                                                <p class="text-xs text-charcoalSoft mt-1">Lokasi: ${p.location} &bull; WA: ${p.whatsapp} &bull; Kru: <strong>${p.crew.leadPhotographer}</strong> / <strong>${p.crew.editor}</strong></p>
+                                                <p class="text-xs text-charcoalSoft mt-1">Lokasi: ${p.location} &bull; WA: ${p.whatsapp} &bull; Metode DP: <strong>${p.paymentMethod || 'QRIS / Transfer'}</strong> &bull; Kru: <strong>${p.crew.leadPhotographer}</strong></p>
                                             </div>
                                             <div class="flex flex-wrap items-center gap-2">
                                                 <a href="${buildGoogleCalendarLink(p)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-ivory border border-charcoal/15 text-xs font-semibold text-charcoal hover:border-champagne">
@@ -3630,11 +3856,12 @@
             `;
         }
 
-        // --- MODULE: FINANCE, INVOICE & NET MARGIN ---
+        // --- MODULE: FINANCE, QRIS VERIFICATION, INVOICE & NET MARGIN ---
         function renderModuleFinance(container) {
             const totalRevenue = db.projects.reduce((acc, p) => acc + Number(p.totalAmount || 0), 0);
             const totalPaid = db.projects.reduce((acc, p) => acc + Number(p.paidAmount || 0), 0);
             const totalExp = db.projects.reduce((acc, p) => acc + (p.expenses || []).reduce((s, e) => s + Number(e.amount || 0), 0), 0);
+            const dpPct = Number(db.siteConfig.bookingSettings?.dpPercentage || 30);
 
             container.innerHTML = `
                 <div class="space-y-6 fade-in">
@@ -3656,21 +3883,28 @@
                     <div class="space-y-4">
                         ${db.projects.map(p => {
                             const projExp = (p.expenses || []).reduce((s, e) => s + Number(e.amount || 0), 0);
+                            const recommendedDp = Math.round(Number(p.totalAmount || 0) * (dpPct / 100));
                             return `
                                 <div class="bg-white p-6 rounded-2xl border border-charcoal/10 shadow-sm space-y-4">
                                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-charcoal/10 pb-3">
                                         <div>
-                                            <span class="font-mono text-xs font-bold text-champagneDark">${p.code}</span>
-                                            <h4 class="font-serif text-2xl font-semibold text-charcoal">${p.clientName}</h4>
+                                            <div class="flex flex-wrap items-center gap-2">
+                                                <span class="font-mono text-xs font-bold text-champagneDark">${p.code}</span>
+                                                <span class="px-2.5 py-0.5 rounded-full bg-ivoryWarm text-charcoal text-[10px] font-bold uppercase">${p.paymentMethod || 'QRIS / Transfer'}</span>
+                                            </div>
+                                            <h4 class="font-serif text-2xl font-semibold text-charcoal mt-0.5">${p.clientName}</h4>
                                         </div>
                                         <div class="flex flex-wrap items-center gap-2">
+                                            <button type="button" onclick="quickVerifyQrisDp('${p.code}', ${recommendedDp})" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition-colors">
+                                                <i class="fa-solid fa-qrcode mr-1.5"></i> Verifikasi DP (${formatRupiah(recommendedDp)})
+                                            </button>
                                             ${p.transferProof ? `
                                                 <button type="button" onclick="viewProjectTransferProof('${p.code}')" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-700 text-emerald-800 hover:text-white border border-emerald-200 text-xs font-semibold transition-colors">
-                                                    <i class="fa-solid fa-receipt mr-1.5"></i> Lihat Bukti Transfer
+                                                    <i class="fa-solid fa-receipt mr-1.5"></i> Lihat Bukti Bayar
                                                 </button>
                                             ` : ''}
                                             <button type="button" onclick="openInvoiceModal('${p.code}')" class="px-4 py-2 rounded-xl bg-charcoal text-white text-xs font-semibold">
-                                                <i class="fa-solid fa-file-invoice mr-1.5"></i> Cetak Invoice Digital
+                                                <i class="fa-solid fa-file-invoice mr-1.5"></i> Cetak Invoice
                                             </button>
                                         </div>
                                     </div>
@@ -3688,8 +3922,8 @@
                                             <label class="block text-[10px] font-bold uppercase text-charcoalSoft mb-1">Status Pembayaran</label>
                                             <input type="text" id="fin-status-${p.code}" value="${p.paymentStatus}" class="w-full px-3 py-2 rounded-xl bg-ivory border border-charcoal/15">
                                         </div>
-                                        <button type="button" onclick="saveFinanceUpdate('${p.code}')" class="py-2.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold">
-                                            Update Pembayaran
+                                        <button type="button" onclick="saveFinanceUpdate('${p.code}')" class="py-2.5 px-4 rounded-xl bg-champagne hover:bg-champagneDark text-white font-semibold">
+                                            Simpan Pembayaran
                                         </button>
                                     </div>
                                     <p class="text-[11px] text-charcoalSoft">Biaya Operasional Tercatat: <strong>${formatRupiah(projExp)}</strong></p>
@@ -3701,15 +3935,27 @@
             `;
         }
 
+        function quickVerifyQrisDp(code, dpAmount) {
+            const proj = db.projects.find(p => p.code === code);
+            if (!proj) return;
+            const dpPct = Number(db.siteConfig.bookingSettings?.dpPercentage || 30);
+            proj.paidAmount = Math.max(Number(proj.paidAmount || 0), Number(dpAmount || 0));
+            proj.paymentStatus = `DP ${dpPct}% Terverifikasi (${proj.paymentMethod || 'QRIS'})`;
+            if (proj.stage < 1) proj.stage = 1;
+            saveDatabase(`${activeStaffUser.name} (${activeStaffUser.roleLabel})`, `Memverifikasi pembayaran DP ${formatRupiah(proj.paidAmount)} untuk ${proj.code}.`);
+            showToast(`Pembayaran DP ${proj.clientName} berhasil diverifikasi!`);
+            renderAdminPortal();
+        }
+
         function viewProjectTransferProof(code) {
             const proj = db.projects.find(p => p.code === code);
             if (!proj || !proj.transferProof) {
-                showToast('Belum ada bukti transfer yang diunggah.', 'error');
+                showToast('Belum ada bukti pembayaran yang diunggah.', 'error');
                 return;
             }
             openLightbox(
                 proj.transferProof,
-                `Bukti Transfer — ${proj.clientName} (${proj.code})`,
+                `Bukti Pembayaran (${proj.paymentMethod || 'QRIS'}) — ${proj.clientName} (${proj.code})`,
                 proj.paymentStatus,
                 proj.transferProofName || 'Lampiran Bukti Pembayaran'
             );
@@ -3753,6 +3999,7 @@
                         <span class="text-charcoalSoft block">Tanggal Acara:</span>
                         <strong>${proj.eventDate}</strong>
                         <p class="text-emerald-700 font-semibold">${proj.paymentStatus}</p>
+                        <p class="text-[11px] text-charcoalSoft">Metode: ${proj.paymentMethod || 'QRIS Otomatis'}</p>
                     </div>
                 </div>
                 <table class="w-full text-xs border-t border-b border-charcoal/15">
@@ -3788,7 +4035,7 @@
                 { id: 'theme', label: '1. Tema & Dashboard' },
                 { id: 'content', label: '2. Teks & Portofolio' },
                 { id: 'reviews', label: '3. Ulasan Klien & Paket' },
-                { id: 'booking_sync', label: '4. Booking & Auto-Sync' },
+                { id: 'booking_sync', label: '4. QRIS, Drive & Auto-Sync' },
                 { id: 'staff_logs', label: '5. Kru, PIN & Audit Log' }
             ];
 
@@ -4141,8 +4388,8 @@
 
                     <div class="bg-white p-6 rounded-2xl border border-charcoal/10 shadow-sm space-y-4">
                         <div>
-                            <h3 class="font-serif text-2xl font-semibold text-charcoal">Daftar Paket Internal (Untuk Pilihan Form Booking &amp; Invoice)</h3>
-                            <p class="text-charcoalSoft">Harga paket di bawah tetap digunakan sebagai pilihan pada formulir reservasi &amp; pembuatan invoice.</p>
+                            <h3 class="font-serif text-2xl font-semibold text-charcoal">Daftar Paket Internal (Untuk Pilihan Form Booking &amp; QRIS DP)</h3>
+                            <p class="text-charcoalSoft">Harga paket di bawah menentukan nominal otomatis DP pada kode QRIS dinamis dan invoice.</p>
                         </div>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             ${cfg.packages.map((p, idx) => `
@@ -4176,14 +4423,40 @@
             body.innerHTML = `
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 text-xs">
                     <div class="bg-white p-6 rounded-2xl border border-charcoal/10 shadow-sm space-y-4">
-                        <h3 class="font-serif text-2xl font-semibold text-charcoal">Google Drive, Calendar &amp; Rekening Pembayaran</h3>
-                        <div>
-                            <label class="block font-semibold text-charcoalSoft mb-1">URL Folder Induk Google Drive Studio</label>
-                            <input type="url" value="${bSet.googleDriveMasterUrl}" oninput="db.siteConfig.bookingSettings.googleDriveMasterUrl=this.value; refreshGeneratedScriptCode(); saveDatabase();" class="w-full px-3 py-2 rounded-xl bg-ivory border border-charcoal/15">
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <h3 class="font-serif text-2xl font-semibold text-charcoal">Konfigurasi QRIS Otomatis &amp; Rekening Studio</h3>
+                        <label class="p-3 rounded-xl bg-ivory border border-champagne/35 flex items-center justify-between cursor-pointer">
                             <div>
-                                <label class="block font-semibold text-charcoalSoft mb-1">Nama Bank DP</label>
+                                <span class="font-bold text-charcoal block"><i class="fa-solid fa-qrcode text-champagne mr-1.5"></i>Aktifkan Pembayaran QRIS Otomatis</span>
+                                <span class="text-[11px] text-charcoalSoft">Generate QRIS dinamis dengan nominal DP otomatis sesuai paket pilihan klien.</span>
+                            </div>
+                            <input type="checkbox" ${bSet.qrisEnabled !== false ? 'checked' : ''} onchange="db.siteConfig.bookingSettings.qrisEnabled=this.checked; saveDatabase(); showToast(this.checked ? 'QRIS Otomatis diaktifkan!' : 'QRIS Otomatis dinonaktifkan.');">
+                        </label>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <div>
+                                <label class="block font-semibold text-charcoalSoft mb-1">Nama Merchant QRIS</label>
+                                <input type="text" value="${bSet.qrisMerchantName || 'OLORIS PICTURE STUDIO'}" oninput="db.siteConfig.bookingSettings.qrisMerchantName=this.value; saveDatabase();" class="w-full px-3 py-2 rounded-xl bg-ivory border border-charcoal/15 font-semibold">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-charcoalSoft mb-1">NMID Merchant</label>
+                                <input type="text" value="${bSet.qrisNmid || 'ID1020304050607'}" oninput="db.siteConfig.bookingSettings.qrisNmid=this.value; saveDatabase();" class="w-full px-3 py-2 rounded-xl bg-ivory border border-charcoal/15 font-mono">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block font-semibold text-charcoalSoft mb-1">Payload String QRIS Statis (EMVCo)</label>
+                            <textarea rows="2" oninput="db.siteConfig.bookingSettings.qrisStaticPayload=this.value.trim(); saveDatabase();" placeholder="Tempel string data QRIS statis merchant Anda (000201010211...)" class="w-full px-3 py-2 rounded-xl bg-ivory border border-charcoal/15 font-mono text-[11px]">${bSet.qrisStaticPayload || ''}</textarea>
+                            <span class="text-[10px] text-charcoalSoft block mt-1">Sistem otomatis mengubah tag <code>010211</code> menjadi <code>010212</code>, menyisipkan nominal DP, dan menghitung ulang CRC16.</span>
+                        </div>
+
+                        <div>
+                            <label class="block font-semibold text-charcoalSoft mb-1">URL Gambar QRIS Statis Cadangan (Opsional jika String Kosong)</label>
+                            <input type="url" value="${bSet.qrisStaticImageUrl || ''}" oninput="db.siteConfig.bookingSettings.qrisStaticImageUrl=this.value.trim(); saveDatabase();" placeholder="https://.../qris-studio.png" class="w-full px-3 py-2 rounded-xl bg-ivory border border-charcoal/15">
+                        </div>
+
+                        <div class="pt-3 border-t border-charcoal/10 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <div>
+                                <label class="block font-semibold text-charcoalSoft mb-1">Nama Bank Cadangan</label>
                                 <input type="text" value="${bSet.bankName || ''}" oninput="db.siteConfig.bookingSettings.bankName=this.value; saveDatabase();" class="w-full px-3 py-2 rounded-xl bg-ivory border border-charcoal/15">
                             </div>
                             <div>
@@ -4195,17 +4468,14 @@
                                 <input type="text" value="${bSet.bankAccountHolder || ''}" oninput="db.siteConfig.bookingSettings.bankAccountHolder=this.value; saveDatabase();" class="w-full px-3 py-2 rounded-xl bg-ivory border border-charcoal/15">
                             </div>
                         </div>
-                        <div>
-                            <label class="block font-semibold text-charcoalSoft mb-1">Email Google Calendar Studio</label>
-                            <input type="email" value="${bSet.googleCalendarEmail}" oninput="db.siteConfig.bookingSettings.googleCalendarEmail=this.value; refreshGeneratedScriptCode(); saveDatabase();" class="w-full px-3 py-2 rounded-xl bg-ivory border border-charcoal/15">
-                        </div>
+
                         <div class="grid grid-cols-2 gap-3">
                             <div>
                                 <label class="block font-semibold text-charcoalSoft mb-1">Prefix Kode Lacak</label>
                                 <input type="text" value="${bSet.codePrefix}" oninput="db.siteConfig.bookingSettings.codePrefix=this.value.toUpperCase(); saveDatabase();" class="w-full px-3 py-2 rounded-xl bg-ivory border border-charcoal/15 font-mono">
                             </div>
                             <div>
-                                <label class="block font-semibold text-charcoalSoft mb-1">Persentase DP (%)</label>
+                                <label class="block font-semibold text-charcoalSoft mb-1">Persentase DP Otomatis (%)</label>
                                 <input type="number" value="${bSet.dpPercentage}" oninput="db.siteConfig.bookingSettings.dpPercentage=Number(this.value); saveDatabase();" class="w-full px-3 py-2 rounded-xl bg-ivory border border-charcoal/15">
                             </div>
                         </div>
@@ -4227,7 +4497,14 @@
 
                     <div class="bg-white p-6 rounded-2xl border border-charcoal/10 shadow-sm space-y-4">
                         <h3 class="font-serif text-2xl font-semibold text-charcoal">Otomatisasi Google Drive, Calendar &amp; Gmail</h3>
-                        <p class="text-charcoalSoft">Hubungkan Google Apps Script agar setiap booking baru otomatis membuat folder klien di Google Drive, mencatat jadwal di Google Calendar, dan mengirim email notifikasi ke <strong>${bSet.googleCalendarEmail}</strong>.</p>
+                        <div>
+                            <label class="block font-semibold text-charcoalSoft mb-1">URL Folder Induk Google Drive Studio</label>
+                            <input type="url" value="${bSet.googleDriveMasterUrl}" oninput="db.siteConfig.bookingSettings.googleDriveMasterUrl=this.value; refreshGeneratedScriptCode(); saveDatabase();" class="w-full px-3 py-2 rounded-xl bg-ivory border border-charcoal/15">
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-charcoalSoft mb-1">Email Google Calendar Studio</label>
+                            <input type="email" value="${bSet.googleCalendarEmail}" oninput="db.siteConfig.bookingSettings.googleCalendarEmail=this.value; refreshGeneratedScriptCode(); saveDatabase();" class="w-full px-3 py-2 rounded-xl bg-ivory border border-charcoal/15">
+                        </div>
                         <div>
                             <label class="block font-semibold text-charcoalSoft mb-1">URL Web App Google Apps Script</label>
                             <input type="url" value="${bSet.appsScriptUrl || ''}" oninput="db.siteConfig.bookingSettings.appsScriptUrl=this.value.trim(); saveDatabase();" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl bg-ivory border border-charcoal/15">
