@@ -189,8 +189,8 @@
         <!-- 1. TOP UTILITY BAR -->
         <div class="bg-white border-b border-charcoal/10 text-[11px] text-charcoalSoft">
             <div class="max-w-7xl mx-auto px-4 sm:px-8 h-9 flex items-center justify-between">
-                <a id="top-bar-email-link" href="mailto:freelanceoloris@gmail.com" class="hover:text-charcoal transition-colors truncate max-w-[170px] sm:max-w-none">
-                    <span id="top-bar-email-text">freelanceoloris@gmail.com</span>
+                <a id="top-bar-email-link" href="mailto:olorispictures@gmail.com" class="hover:text-charcoal transition-colors truncate max-w-[170px] sm:max-w-none">
+                    <span id="top-bar-email-text">olorispictures@gmail.com</span>
                 </a>
                 <p id="top-bar-center-promo" class="hidden md:block text-center text-charcoalSoft font-normal truncate px-4">
                     Complimentary fine-art photobook &amp; express Google Drive preview for 2026 bookings
@@ -266,11 +266,10 @@
                             WEDDING &amp; EDITORIAL PHOTOGRAPHY STUDIO
                         </span>
                     </a>
-                    <div class="flex lg:hidden items-center gap-3 text-xs text-charcoal">
-                        <button type="button" onclick="openPublicPage('booking')" class="relative p-1.5">
-                            <i class="fa-solid fa-bag-shopping"></i>
-                            <span id="mobile-cart-count" class="ml-0.5 font-semibold">(2)</span>
-                        </button>
+                    <div class="text-xs text-charcoalSoft">
+                        <span id="cloud-sync-footer-badge" class="inline-flex items-center gap-1.5 font-medium text-charcoalSoft">
+                            <i class="fa-solid fa-database"></i> Auto-Save Aktif
+                        </span>
                     </div>
                 </div>
 
@@ -294,11 +293,7 @@
 
                     <div class="col-span-3 flex items-center justify-end gap-5 text-charcoalSoft">
                         <button type="button" onclick="openPublicPage('booking')" class="hover:text-charcoal transition-colors">
-                            Booking <span id="header-cart-count" class="text-champagneDark font-semibold">(2)</span>
-                        </button>
-                        <button type="button" onclick="focusHeroSearch()" class="hover:text-charcoal transition-colors flex items-center gap-1.5">
-                            <span>Search</span>
-                            <i class="fa-solid fa-magnifying-glass text-[11px] text-champagne"></i>
+                            Booking
                         </button>
                     </div>
                 </div>
@@ -330,7 +325,7 @@
                     <h4 class="uppercase tracking-[0.2em] text-charcoal font-semibold mb-3">Studio &amp; Contact</h4>
                     <p><i class="fa-solid fa-location-dot text-champagne mr-2"></i><span id="footer-address">Jl. Ciputra World Boulevard No. 28, Surabaya</span></p>
                     <p><i class="fa-brands fa-whatsapp text-champagne mr-2"></i><span id="footer-wa">+62 812-3456-7890</span></p>
-                    <p><i class="fa-regular fa-envelope text-champagne mr-2"></i><span id="footer-email">freelanceoloris@gmail.com</span></p>
+                    <p><i class="fa-regular fa-envelope text-champagne mr-2"></i><span id="footer-email">olorispictures@gmail.com</span></p>
                 </div>
                 <div class="space-y-2.5 text-xs">
                     <h4 class="uppercase tracking-[0.2em] text-charcoal font-semibold mb-3">Quick Access</h4>
@@ -605,7 +600,7 @@
         const DEFAULT_SITE_CONFIG = {
             brandName: 'OLORIS PICTURE',
             brandSubtext: 'WEDDING & EDITORIAL PHOTOGRAPHY STUDIO',
-            topEmail: 'freelanceoloris@gmail.com',
+            topEmail: 'olorispictures@gmail.com',
             topPromoText: 'Oloris Picture — Complimentary fine-art photobook & express Google Drive preview for 2026 bookings',
             whatsappNumber: '6281234567890',
             address: 'Jl. Ciputra World Boulevard No. 28, Surabaya',
@@ -629,7 +624,6 @@
                     image: 'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=1800&q=80'
                 }
             ],
-            searchLocations: ['Surabaya', 'Bali', 'Bromo & Malang', 'Yogyakarta', 'Jakarta'],
             showcaseCards: [
                 {
                     id: 'SC-1',
@@ -762,7 +756,7 @@
                 bankAccountNumber: '8820918472',
                 bankAccountHolder: 'OLORIS PICTURE STUDIO',
                 googleDriveMasterUrl: 'https://drive.google.com/drive/folders/1OLORIS_PICTURE_STUDIO_MASTER',
-                googleCalendarEmail: 'freelanceoloris@gmail.com',
+                googleCalendarEmail: 'olorispictures@gmail.com',
                 calendarEventPrefix: '[OLORIS PICTURE]',
                 appsScriptUrl: ''
             },
@@ -966,6 +960,12 @@
                 parsed.siteConfig.theme = { ...DEFAULT_SITE_CONFIG.theme, ...(parsed.siteConfig.theme || {}) };
                 parsed.siteConfig.bookingSettings = { ...DEFAULT_SITE_CONFIG.bookingSettings, ...(parsed.siteConfig.bookingSettings || {}) };
                 parsed.siteConfig.privacySettings = { ...DEFAULT_SITE_CONFIG.privacySettings, ...(parsed.siteConfig.privacySettings || {}) };
+                if (parsed.siteConfig.topEmail === 'freelanceoloris@gmail.com') {
+                    parsed.siteConfig.topEmail = 'olorispictures@gmail.com';
+                }
+                if (parsed.siteConfig.bookingSettings.googleCalendarEmail === 'freelanceoloris@gmail.com') {
+                    parsed.siteConfig.bookingSettings.googleCalendarEmail = 'olorispictures@gmail.com';
+                }
                 if (Array.isArray(parsed.staff)) {
                     parsed.staff = parsed.staff.map(s => {
                         const base = {
@@ -1006,7 +1006,17 @@
             pushToCloudSync();
         }
 
-        async function pushToCloudSync() {
+        // Otomatis menyinkronkan data jika tab lain diperbarui atau halaman kembali aktif
+        window.addEventListener('storage', (e) => {
+            if (e.key === STORAGE_KEY && e.newValue) {
+                db = loadDatabase();
+                applySiteThemeAndHeader();
+                if (activeMainView === 'landing') renderLandingSections();
+                if (activeMainView === 'client') renderClientPortal();
+                if (activeMainView === 'admin') renderAdminPortal();
+            }
+        });
+        async function pushToCloudSync(eventMeta = null) {
             const url = (db.siteConfig.bookingSettings?.appsScriptUrl || '').trim();
             const badge = document.getElementById('cloud-sync-footer-badge');
             if (!url) {
@@ -1019,9 +1029,14 @@
                     method: 'POST',
                     mode: 'no-cors',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ action: 'sync_up', payload: db })
+                    body: JSON.stringify({
+                        action: eventMeta ? 'new_booking' : 'sync_up',
+                        newProject: eventMeta || null,
+                        notifyEmail: db.siteConfig.topEmail || 'olorispictures@gmail.com',
+                        payload: db
+                    })
                 });
-                if (badge) badge.innerHTML = '<i class="fa-solid fa-cloud-check mr-1 text-emerald-700"></i>Cloud Synced';
+                if (badge) badge.innerHTML = '<i class="fa-solid fa-cloud-check mr-1 text-emerald-700"></i>Cloud &amp; Gmail Synced';
             } catch (e) {
                 if (badge) badge.innerHTML = '<i class="fa-solid fa-triangle-exclamation mr-1 text-amber-600"></i>Offline Mode';
             }
@@ -1033,14 +1048,8 @@
             try {
                 const res = await fetch(url + (url.includes('?') ? '&' : '?') + 'action=sync_down');
                 const data = await res.json();
-                if (data && Array.isArray(data.projects) && data.siteConfig) {
+                if (data && data.projects && data.siteConfig) {
                     db = data;
-                    db.siteConfig = { ...JSON.parse(JSON.stringify(DEFAULT_SITE_CONFIG)), ...(db.siteConfig || {}) };
-                    db.siteConfig.theme = { ...DEFAULT_SITE_CONFIG.theme, ...(db.siteConfig.theme || {}) };
-                    db.siteConfig.bookingSettings = { ...DEFAULT_SITE_CONFIG.bookingSettings, ...(db.siteConfig.bookingSettings || {}) };
-                    db.siteConfig.privacySettings = { ...DEFAULT_SITE_CONFIG.privacySettings, ...(db.siteConfig.privacySettings || {}) };
-                    if (!Array.isArray(db.staff)) db.staff = JSON.parse(JSON.stringify(DEFAULT_DB.staff));
-                    if (!Array.isArray(db.auditLogs)) db.auditLogs = [];
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
                     applySiteThemeAndHeader();
                     if (activeMainView === 'landing') renderLandingSections();
@@ -1069,6 +1078,19 @@
             setTimeout(() => { el.remove(); }, 3500);
         }
 
+        function copyTextToClipboard(text, successMsg = 'Teks berhasil disalin!') {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast(successMsg);
+        }
+
+        // =====================================================================
+        // HEADER, THEME & VIEW NAVIGATION
+        // =====================================================================
         function applySiteThemeAndHeader() {
             const cfg = db.siteConfig;
             const t = cfg.theme || DEFAULT_SITE_CONFIG.theme;
@@ -1091,10 +1113,6 @@
             setText('footer-address', cfg.address);
             setText('footer-wa', '+' + cfg.whatsappNumber);
             setText('footer-email', cfg.topEmail);
-
-            const countStr = `(${db.projects.length})`;
-            setText('header-cart-count', countStr);
-            setText('mobile-cart-count', countStr);
 
             const canUseBuilder = Boolean(
                 isSuperAdminAuthenticated &&
@@ -1125,6 +1143,46 @@
                 setText('private-gate-title', priv.privateHeadline || 'Akses Terbatas Klien & Tim');
                 setText('private-gate-desc', priv.privateMessage || 'Website ini bersifat privat.');
             }
+            updatePublicNavHighlight();
+        }
+
+        function updatePublicNavHighlight() {
+            document.querySelectorAll('#desktop-main-nav a[data-nav-page]').forEach(link => {
+                const page = link.dataset.navPage;
+                const isActive = (page === activePublicPage) || (page === 'home' && activePublicPage === 'home');
+                link.className = isActive
+                    ? 'pb-1 border-b border-champagne text-champagneDark'
+                    : 'pb-1 border-b border-transparent hover:border-champagne hover:text-champagneDark transition-colors';
+            });
+            document.querySelectorAll('#mobile-nav-drawer a[data-mobile-page]').forEach(link => {
+                const page = link.dataset.mobilePage;
+                const isActive = page === activePublicPage;
+                link.className = isActive
+                    ? 'block py-1.5 text-champagneDark font-semibold'
+                    : 'block py-1.5 text-charcoal';
+            });
+        }
+
+        function openPublicPage(page, scrollTargetId = '') {
+            activePublicPage = page;
+            if (activeMainView !== 'landing') {
+                switchMainView('landing');
+            } else {
+                updatePublicNavHighlight();
+                renderLandingSections();
+            }
+            if (scrollTargetId) {
+                setTimeout(() => {
+                    document.getElementById(scrollTargetId)?.scrollIntoView({ behavior: 'smooth' });
+                }, 60);
+            } else {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function scrollToContactFooter(e) {
+            if (e) e.preventDefault();
+            document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
         }
 
         function unlockPrivateWebsite(e) {
@@ -1205,125 +1263,24 @@
             document.getElementById('mobile-nav-drawer')?.classList.toggle('hidden');
         }
 
-        function focusHeroSearch() {
-            if (activePublicPage !== 'home') {
-                openPublicPage('home');
-            }
-            setTimeout(() => {
-                const el = document.getElementById('hero-search-keyword');
-                if (el) {
-                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    el.focus();
-                }
-            }, 60);
-        }
-
-        function updatePublicNavHighlight() {
-            document.querySelectorAll('#desktop-main-nav a[data-nav-page]').forEach(link => {
-                const isActive = link.dataset.navPage === activePublicPage;
-                link.className = isActive
-                    ? 'pb-1 border-b border-champagne text-champagneDark'
-                    : 'pb-1 border-b border-transparent hover:border-champagne hover:text-champagneDark transition-colors';
-            });
-            document.querySelectorAll('#mobile-nav-drawer a[data-mobile-page]').forEach(link => {
-                const isActive = link.dataset.mobilePage === activePublicPage;
-                link.className = isActive
-                    ? 'block py-1.5 text-champagneDark font-semibold'
-                    : 'block py-1.5 text-charcoal';
-            });
-        }
-
-        function openPublicPage(page = 'home', anchorId = '') {
-            activePublicPage = page;
-            if (activeMainView !== 'landing') {
-                switchMainView('landing');
-            } else {
-                renderLandingSections();
-            }
-            updatePublicNavHighlight();
-            if (anchorId) {
-                setTimeout(() => {
-                    document.getElementById(anchorId)?.scrollIntoView({ behavior: 'smooth' });
-                }, 60);
-            } else {
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            }
-        }
-
-        function scrollToContactFooter(e) {
-            if (e) e.preventDefault();
-            document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
-        }
-
         // =====================================================================
-        // RENDER STOREFRONT SECTIONS & SEPARATE PRICELIST / BOOKING PAGES
+        // RENDER STOREFRONT SECTIONS & SEPARATE PRICELIST / BOOKING VIEWS
         // =====================================================================
         function renderLandingSections() {
             const container = document.getElementById('landing-sections-container');
             if (!container) return;
             const cfg = db.siteConfig;
-            updatePublicNavHighlight();
 
             if (activePublicPage === 'packages') {
-                container.innerHTML = `
-                    <div class="bg-ivoryWarm/60 border-b border-charcoal/10">
-                        <div class="max-w-6xl mx-auto px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-2 text-xs">
-                            <div class="flex items-center gap-2 text-charcoalSoft">
-                                <button type="button" onclick="openPublicPage('home')" class="hover:text-charcoal font-medium">Home</button>
-                                <span>/</span>
-                                <span class="text-champagneDark font-semibold">Packages &amp; Pricelist</span>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <button type="button" onclick="openPublicPage('booking')" class="px-4 py-1.5 bg-champagne hover:bg-champagneDark text-white text-[11px] uppercase tracking-wider font-semibold transition-colors">
-                                    Lanjut ke Form Booking &rarr;
-                                </button>
-                                <button type="button" onclick="openPublicPage('home')" class="px-4 py-1.5 bg-white border border-charcoal/15 hover:border-champagne text-charcoal text-[11px] uppercase tracking-wider font-semibold transition-colors">
-                                    &larr; Beranda
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                    ${buildPackagesSectionHTML(cfg)}
-                `;
+                container.innerHTML = buildPackagesSectionHTML(cfg, true);
                 return;
             }
-
             if (activePublicPage === 'booking') {
-                container.innerHTML = `
-                    <div class="bg-white border-b border-charcoal/10">
-                        <div class="max-w-5xl mx-auto px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-2 text-xs">
-                            <div class="flex items-center gap-2 text-charcoalSoft">
-                                <button type="button" onclick="openPublicPage('home')" class="hover:text-charcoal font-medium">Home</button>
-                                <span>/</span>
-                                <button type="button" onclick="openPublicPage('packages')" class="hover:text-charcoal font-medium">Pricelist</button>
-                                <span>/</span>
-                                <span class="text-champagneDark font-semibold">Booking &amp; Google Drive</span>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <button type="button" onclick="openPublicPage('packages')" class="px-4 py-1.5 bg-ivory border border-charcoal/15 hover:border-champagne text-charcoal text-[11px] uppercase tracking-wider font-semibold transition-colors">
-                                    Lihat Pricelist
-                                </button>
-                                <button type="button" onclick="openPublicPage('home')" class="px-4 py-1.5 bg-charcoal text-white text-[11px] uppercase tracking-wider font-semibold transition-colors">
-                                    &larr; Beranda
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                    ${buildUnifiedBookingSectionHTML(cfg)}
-                `;
-                if (selectedBookingPackageName) {
-                    const sel = document.getElementById('booking-package-select');
-                    if (sel) sel.value = selectedBookingPackageName;
-                }
-                if (selectedBookingLocation) {
-                    const locInput = document.getElementById('booking-location');
-                    if (locInput) locInput.value = selectedBookingLocation;
-                }
+                container.innerHTML = buildUnifiedBookingSectionHTML(cfg, true);
                 recalculateBookingTotal();
                 return;
             }
 
-            // Home dashboard displays only editorial overview sections (Pricelist & Booking have their own menus)
             const sections = cfg.sectionsOrder || DEFAULT_SITE_CONFIG.sectionsOrder;
             let html = '';
             sections.forEach(sec => {
@@ -1340,19 +1297,21 @@
             const slides = cfg.heroSlides && cfg.heroSlides.length ? cfg.heroSlides : DEFAULT_SITE_CONFIG.heroSlides;
             if (currentHeroSlideIndex >= slides.length) currentHeroSlideIndex = 0;
             const slide = slides[currentHeroSlideIndex];
+            const waCheckMsg = encodeURIComponent(`Halo ${cfg.brandName}, saya ingin Cek Ketersediaan tanggal & informasi Pricelist terbaru.`);
+            const waCheckUrl = `https://wa.me/${cfg.whatsappNumber}?text=${waCheckMsg}`;
 
             return `
-                <section id="top-hero" onmouseenter="pauseHeroAutoplay()" onmouseleave="startHeroAutoplay()" ontouchstart="handleHeroTouchStart(event)" ontouchend="handleHeroTouchEnd(event)" class="relative w-full h-[600px] sm:h-[700px] bg-charcoal overflow-hidden flex items-center justify-center">
+                <section id="top-hero" onmouseenter="pauseHeroAutoplay()" onmouseleave="startHeroAutoplay()" ontouchstart="handleHeroTouchStart(event)" ontouchend="handleHeroTouchEnd(event)" class="relative w-full h-[580px] sm:h-[680px] bg-charcoal overflow-hidden flex items-center justify-center">
                     ${slides.map((s, idx) => {
                         const isActive = idx === currentHeroSlideIndex;
                         return `
                             <div data-hero-slide="${idx}" class="absolute inset-0 transition-opacity duration-1000 ease-in-out ${isActive ? 'opacity-100 z-0' : 'opacity-0 -z-10 pointer-events-none'}">
-                                <img src="${s.image}" alt="${s.title}" class="hero-kenburns w-full h-full object-cover opacity-85" onerror="this.src='https://placehold.co/1600x900/2b2620/ffffff?text=Oloris+Picture'">
+                                <img src="${s.image}" alt="${s.title}" class="hero-kenburns w-full h-full object-cover opacity-85" onerror="this.src='https://placehold.co/1600x900/2b2620/ffffff?text=OLORIS+PICTURE'">
                             </div>
                         `;
                     }).join('')}
 
-                    <div class="absolute inset-0 bg-gradient-to-b from-black/40 via-black/20 to-black/60 z-[1]"></div>
+                    <div class="absolute inset-0 bg-gradient-to-b from-black/45 via-black/25 to-black/65 z-[1]"></div>
 
                     <div class="pointer-events-none absolute inset-0 z-[2] overflow-hidden">
                         <span class="ambient-spark absolute top-1/4 left-1/4 w-2 h-2 rounded-full bg-champagneLight blur-[1px]"></span>
@@ -1362,12 +1321,12 @@
 
                     <div class="pointer-events-none absolute inset-4 sm:inset-7 border border-white/25 z-10"></div>
 
-                    <button type="button" onclick="changeHeroSlide(-1)" class="hidden sm:flex absolute left-10 z-20 items-center gap-2.5 text-white/85 hover:text-white text-xs tracking-[0.25em] group">
+                    <button type="button" onclick="changeHeroSlide(-1)" aria-label="Slide Sebelumnya" class="hidden sm:flex absolute left-10 z-20 items-center gap-2.5 text-white/85 hover:text-white text-xs tracking-[0.25em] group">
                         <span class="w-10 h-10 rounded-full border border-white/35 bg-black/15 backdrop-blur-sm group-hover:border-white group-hover:bg-champagne/80 flex items-center justify-center transition-all"><i class="fa-solid fa-chevron-left text-xs"></i></span>
-                        <span class="hero-counter-label">0${currentHeroSlideIndex + 1} / 0${slides.length}</span>
+                        <span data-hero-counter>0${currentHeroSlideIndex + 1} / 0${slides.length}</span>
                     </button>
-                    <button type="button" onclick="changeHeroSlide(1)" class="hidden sm:flex absolute right-10 z-20 items-center gap-2.5 text-white/85 hover:text-white text-xs tracking-[0.25em] group">
-                        <span class="hero-counter-label">0${currentHeroSlideIndex + 1} / 0${slides.length}</span>
+                    <button type="button" onclick="changeHeroSlide(1)" aria-label="Slide Berikutnya" class="hidden sm:flex absolute right-10 z-20 items-center gap-2.5 text-white/85 hover:text-white text-xs tracking-[0.25em] group">
+                        <span data-hero-counter>0${currentHeroSlideIndex + 1} / 0${slides.length}</span>
                         <span class="w-10 h-10 rounded-full border border-white/35 bg-black/15 backdrop-blur-sm group-hover:border-white group-hover:bg-champagne/80 flex items-center justify-center transition-all"><i class="fa-solid fa-chevron-right text-xs"></i></span>
                     </button>
 
@@ -1385,40 +1344,28 @@
                             <span class="w-12 sm:w-20 h-[1px] bg-gradient-to-l from-transparent to-white/80"></span>
                         </div>
 
-                        <form onsubmit="handleHeroSearchSubmit(event)" class="mt-9 p-2 bg-white/20 backdrop-blur-md border border-white/30 max-w-3xl mx-auto grid grid-cols-1 sm:grid-cols-12 gap-2 shadow-2xl">
-                            <div class="sm:col-span-3">
-                                <input type="text" id="hero-search-keyword" placeholder="Key word" class="w-full h-11 px-4 bg-white/95 text-charcoal text-xs placeholder:text-charcoalSoft focus:outline-none">
-                            </div>
-                            <div class="sm:col-span-3">
-                                <select id="hero-search-vendor" class="w-full h-11 px-3.5 bg-white/95 text-charcoalSoft text-xs focus:outline-none">
-                                    <option value="">Vendors / Paket</option>
-                                    ${cfg.packages.map(p => `<option value="${p.name}">${p.name}</option>`).join('')}
-                                </select>
-                            </div>
-                            <div class="sm:col-span-3">
-                                <select id="hero-search-location" class="w-full h-11 px-3.5 bg-white/95 text-charcoalSoft text-xs focus:outline-none">
-                                    <option value="">Location</option>
-                                    ${(cfg.searchLocations || []).map(loc => `<option value="${loc}">${loc}</option>`).join('')}
-                                </select>
-                            </div>
-                            <div class="sm:col-span-3">
-                                <button type="submit" class="w-full h-11 bg-champagne hover:bg-champagneDark text-white text-[11px] font-semibold uppercase tracking-[0.24em] transition-colors">
-                                    SEARCH
-                                </button>
-                            </div>
-                        </form>
+                        <!-- Action Buttons: Cek Ketersediaan & Pricelist (WhatsApp) + Katalog Paket -->
+                        <div class="pt-5 flex flex-col sm:flex-row items-center justify-center gap-3.5">
+                            <a href="${waCheckUrl}" target="_blank" rel="noopener" class="w-full sm:w-auto px-7 py-3.5 bg-champagne hover:bg-champagneDark text-white text-xs font-semibold uppercase tracking-[0.2em] transition-all shadow-xl flex items-center justify-center gap-2.5 border border-white/20">
+                                <i class="fa-brands fa-whatsapp text-base"></i>
+                                <span>Cek Ketersediaan &amp; Pricelist</span>
+                            </a>
+                            <button type="button" onclick="openPublicPage('packages')" class="w-full sm:w-auto px-7 py-3.5 bg-white/15 hover:bg-white hover:text-charcoal backdrop-blur-md text-white text-xs font-semibold uppercase tracking-[0.2em] transition-all border border-white/35">
+                                Lihat Katalog Paket
+                            </button>
+                        </div>
                     </div>
 
                     <div class="absolute bottom-7 inset-x-0 z-20 flex flex-col items-center gap-3">
-                        <div id="hero-dots-container" class="flex items-center gap-2.5">
+                        <div class="flex items-center gap-2.5">
                             ${slides.map((s, idx) => `
-                                <button type="button" onclick="goToHeroSlide(${idx})" aria-label="Slide ${idx + 1}" class="h-2 rounded-full transition-all duration-300 ${
+                                <button type="button" data-hero-dot="${idx}" onclick="goToHeroSlide(${idx})" aria-label="Slide ${idx + 1}" class="h-2 rounded-full transition-all duration-300 ${
                                     idx === currentHeroSlideIndex ? 'w-8 bg-champagneLight' : 'w-2 bg-white/45 hover:bg-white/80'
                                 }"></button>
                             `).join('')}
                         </div>
                         <div class="w-36 h-[2px] bg-white/20 overflow-hidden rounded-full">
-                            <div id="hero-progress-fill" class="hero-progress-bar h-full bg-champagneLight"></div>
+                            <div id="hero-progress-indicator" class="hero-progress-bar h-full bg-champagneLight"></div>
                         </div>
                     </div>
                 </section>
@@ -1426,48 +1373,35 @@
         }
 
         function syncHeroSlideDOM() {
-            const slides = db.siteConfig.heroSlides || DEFAULT_SITE_CONFIG.heroSlides;
-            if (!slides.length) return;
+            const slides = db.siteConfig.heroSlides && db.siteConfig.heroSlides.length
+                ? db.siteConfig.heroSlides
+                : DEFAULT_SITE_CONFIG.heroSlides;
             if (currentHeroSlideIndex >= slides.length) currentHeroSlideIndex = 0;
             const slide = slides[currentHeroSlideIndex];
 
             document.querySelectorAll('[data-hero-slide]').forEach((el, idx) => {
                 const isActive = idx === currentHeroSlideIndex;
-                el.classList.toggle('opacity-100', isActive);
-                el.classList.toggle('z-0', isActive);
-                el.classList.toggle('opacity-0', !isActive);
-                el.classList.toggle('-z-10', !isActive);
-                el.classList.toggle('pointer-events-none', !isActive);
+                el.className = `absolute inset-0 transition-opacity duration-1000 ease-in-out ${isActive ? 'opacity-100 z-0' : 'opacity-0 -z-10 pointer-events-none'}`;
             });
-
-            document.querySelectorAll('.hero-counter-label').forEach(el => {
+            document.querySelectorAll('[data-hero-dot]').forEach((el, idx) => {
+                el.className = `h-2 rounded-full transition-all duration-300 ${
+                    idx === currentHeroSlideIndex ? 'w-8 bg-champagneLight' : 'w-2 bg-white/45 hover:bg-white/80'
+                }`;
+            });
+            document.querySelectorAll('[data-hero-counter]').forEach(el => {
                 el.textContent = `0${currentHeroSlideIndex + 1} / 0${slides.length}`;
             });
 
             const titleEl = document.getElementById('hero-active-title');
             const subEl = document.getElementById('hero-active-subtitle');
-            if (titleEl) {
-                titleEl.textContent = slide.title;
-                titleEl.classList.remove('hero-title-animate');
-                void titleEl.offsetWidth;
-                titleEl.classList.add('hero-title-animate');
-            }
+            if (titleEl) titleEl.textContent = slide.title;
             if (subEl) subEl.textContent = slide.subtitle;
 
-            const dotsEl = document.getElementById('hero-dots-container');
-            if (dotsEl) {
-                dotsEl.innerHTML = slides.map((s, idx) => `
-                    <button type="button" onclick="goToHeroSlide(${idx})" aria-label="Slide ${idx + 1}" class="h-2 rounded-full transition-all duration-300 ${
-                        idx === currentHeroSlideIndex ? 'w-8 bg-champagneLight' : 'w-2 bg-white/45 hover:bg-white/80'
-                    }"></button>
-                `).join('');
-            }
-
-            const progEl = document.getElementById('hero-progress-fill');
-            if (progEl) {
-                progEl.classList.remove('hero-progress-bar');
-                void progEl.offsetWidth;
-                progEl.classList.add('hero-progress-bar');
+            const prog = document.getElementById('hero-progress-indicator');
+            if (prog) {
+                prog.classList.remove('hero-progress-bar');
+                void prog.offsetWidth;
+                prog.classList.add('hero-progress-bar');
             }
         }
 
@@ -1512,21 +1446,6 @@
                 clearInterval(heroAutoSlideTimer);
                 heroAutoSlideTimer = null;
             }
-        }
-
-        function handleHeroSearchSubmit(e) {
-            e.preventDefault();
-            const keyword = (document.getElementById('hero-search-keyword')?.value || '').trim();
-            const vendorPkg = document.getElementById('hero-search-vendor')?.value || '';
-            const location = document.getElementById('hero-search-location')?.value || '';
-
-            if (vendorPkg) selectedBookingPackageName = vendorPkg;
-            if (location) selectedBookingLocation = location;
-
-            openPublicPage('booking');
-            showToast(keyword || vendorPkg || location
-                ? `Filter diterapkan: ${[keyword, vendorPkg, location].filter(Boolean).join(' • ')}`
-                : 'Membuka formulir booking & ketersediaan jadwal');
         }
 
         function buildPressSectionHTML(cfg) {
@@ -1604,7 +1523,7 @@
             openPublicPage('packages');
         }
 
-        function buildPackagesSectionHTML(cfg) {
+        function buildPackagesSectionHTML(cfg, standalone = false) {
             const cats = cfg.packageCategories || DEFAULT_SITE_CONFIG.packageCategories;
             if (!cats.some(c => c.id === activeLandingPkgCategory) && cats.length) {
                 activeLandingPkgCategory = cats[0].id;
@@ -1612,8 +1531,19 @@
             const filteredPkgs = cfg.packages.filter(p => p.categoryId === activeLandingPkgCategory);
 
             return `
-                <section id="packages" class="bg-white border-b border-charcoal/10 py-16 sm:py-20">
+                <section id="packages" class="bg-white border-t border-b border-charcoal/10 py-14 sm:py-20 fade-in">
                     <div class="max-w-6xl mx-auto px-4 sm:px-8 space-y-10">
+                        ${standalone ? `
+                            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-charcoal/10">
+                                <button type="button" onclick="openPublicPage('home')" class="px-4 py-2 bg-ivory border border-charcoal/15 hover:border-champagne text-xs font-semibold uppercase tracking-wider text-charcoal flex items-center gap-2">
+                                    <i class="fa-solid fa-arrow-left text-champagne"></i> Kembali ke Beranda
+                                </button>
+                                <button type="button" onclick="openPublicPage('booking')" class="px-4 py-2 bg-champagne text-white text-xs font-semibold uppercase tracking-wider hover:bg-champagneDark">
+                                    Lanjut ke Form Booking <i class="fa-solid fa-arrow-right ml-1.5"></i>
+                                </button>
+                            </div>
+                        ` : ''}
+
                         <div class="text-center max-w-2xl mx-auto space-y-3">
                             <span class="text-[11px] uppercase tracking-[0.3em] text-champagne font-semibold">Curated Collections</span>
                             <h2 class="font-serif text-3xl sm:text-5xl font-normal uppercase tracking-[0.18em] text-charcoal">Packages &amp; Pricelist</h2>
@@ -1666,7 +1596,7 @@
         function choosePackageForBooking(pkgName) {
             selectedBookingPackageName = pkgName;
             openPublicPage('booking');
-            showToast(`Paket "${pkgName}" dipilih.`);
+            showToast(`Paket "${pkgName}" dipilih untuk reservasi.`);
         }
 
         function buildGallerySectionHTML(cfg) {
@@ -1709,45 +1639,34 @@
             document.getElementById('lightbox-modal')?.classList.add('hidden');
         }
 
-        function copyStudioBankAccount() {
-            const bSet = db.siteConfig.bookingSettings || DEFAULT_SITE_CONFIG.bookingSettings;
-            const accNum = bSet.bankAccountNumber || '8820918472';
-            const ta = document.createElement('textarea');
-            ta.value = accNum;
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            document.body.removeChild(ta);
-            showToast(`Nomor rekening ${accNum} berhasil disalin!`);
-        }
-
-        function handleTransferProofSelect(input) {
+        function handleBookingTransferProofSelect(input) {
             const file = input?.files?.[0];
-            const previewWrap = document.getElementById('booking-transfer-preview-wrap');
-            const previewImg = document.getElementById('booking-transfer-preview-img');
-            const previewName = document.getElementById('booking-transfer-preview-name');
             if (!file) {
                 pendingTransferProofDataUrl = '';
                 pendingTransferProofFileName = '';
-                if (previewWrap) previewWrap.classList.add('hidden');
+                document.getElementById('booking-proof-preview-wrap')?.classList.add('hidden');
                 return;
             }
             const reader = new FileReader();
             reader.onload = function(evt) {
                 const img = new Image();
                 img.onload = function() {
-                    const maxW = 1000;
+                    const maxW = 900;
                     const scale = img.width > maxW ? maxW / img.width : 1;
                     const canvas = document.createElement('canvas');
                     canvas.width = Math.round(img.width * scale);
                     canvas.height = Math.round(img.height * scale);
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                    pendingTransferProofDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+                    pendingTransferProofDataUrl = canvas.toDataURL('image/jpeg', 0.8);
                     pendingTransferProofFileName = file.name;
-                    if (previewImg) previewImg.src = pendingTransferProofDataUrl;
-                    if (previewName) previewName.textContent = file.name;
-                    if (previewWrap) previewWrap.classList.remove('hidden');
+
+                    const wrap = document.getElementById('booking-proof-preview-wrap');
+                    const prevImg = document.getElementById('booking-proof-preview-img');
+                    const prevName = document.getElementById('booking-proof-preview-name');
+                    if (prevImg) prevImg.src = pendingTransferProofDataUrl;
+                    if (prevName) prevName.textContent = file.name;
+                    if (wrap) wrap.classList.remove('hidden');
                     showToast(`Bukti transfer "${file.name}" siap dilampirkan!`);
                 };
                 img.src = evt.target.result;
@@ -1755,17 +1674,40 @@
             reader.readAsDataURL(file);
         }
 
-        function buildUnifiedBookingSectionHTML(cfg) {
+        function clearBookingTransferProof() {
+            pendingTransferProofDataUrl = '';
+            pendingTransferProofFileName = '';
+            const inp = document.getElementById('booking-transfer-proof');
+            if (inp) inp.value = '';
+            document.getElementById('booking-proof-preview-wrap')?.classList.add('hidden');
+        }
+
+        function buildUnifiedBookingSectionHTML(cfg, standalone = false) {
             const bSet = cfg.bookingSettings || DEFAULT_SITE_CONFIG.bookingSettings;
             const customFields = cfg.customBookingFields || [];
+            const bankName = bSet.bankName || 'Bank Central Asia (BCA)';
+            const bankAcc = bSet.bankAccountNumber || '8820918472';
+            const bankHolder = bSet.bankAccountHolder || 'OLORIS PICTURE STUDIO';
+
             return `
-                <section id="booking" class="bg-ivoryWarm border-t border-charcoal/10 py-16 sm:py-20">
+                <section id="booking" class="bg-ivoryWarm border-t border-charcoal/10 py-14 sm:py-20 fade-in">
                     <div class="max-w-5xl mx-auto px-4 sm:px-8 space-y-10">
+                        ${standalone ? `
+                            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-charcoal/10">
+                                <button type="button" onclick="openPublicPage('home')" class="px-4 py-2 bg-white border border-charcoal/15 hover:border-champagne text-xs font-semibold uppercase tracking-wider text-charcoal flex items-center gap-2">
+                                    <i class="fa-solid fa-arrow-left text-champagne"></i> Kembali ke Beranda
+                                </button>
+                                <button type="button" onclick="openPublicPage('packages')" class="px-4 py-2 bg-white border border-charcoal/15 hover:border-champagne text-xs font-semibold uppercase tracking-wider text-charcoal">
+                                    Lihat Daftar Pricelist
+                                </button>
+                            </div>
+                        ` : ''}
+
                         <div class="text-center max-w-2xl mx-auto space-y-3">
                             <span class="text-[11px] uppercase tracking-[0.3em] text-champagne font-semibold">One-Step Studio Reservation</span>
                             <h2 class="font-serif text-3xl sm:text-5xl font-normal uppercase tracking-[0.16em] text-charcoal">Booking &amp; Google Drive Sync</h2>
                             <div class="gold-hairline w-28 mx-auto my-2"></div>
-                            <p class="text-xs sm:text-sm text-charcoalSoft">Satu formulir terpadu: otomatis membuat Kode Lacak Klien, menghubungkan Folder Google Drive, dan menyinkronkan jadwal ke Google Calendar (${bSet.googleCalendarEmail}).</p>
+                            <p class="text-xs sm:text-sm text-charcoalSoft">Satu formulir terpadu: otomatis membuat Kode Lacak Klien, melampirkan bukti transfer DP, menghubungkan Folder Google Drive, dan menyinkronkan jadwal ke Google Calendar (${bSet.googleCalendarEmail}).</p>
                         </div>
 
                         <div class="bg-white p-6 sm:p-10 border border-champagne/25 shadow-xl space-y-8">
@@ -1790,12 +1732,12 @@
                                     <div>
                                         <label class="block font-semibold uppercase tracking-wider text-charcoalSoft mb-1.5">Pilih Paket Layanan *</label>
                                         <select id="booking-package-select" onchange="recalculateBookingTotal()" class="w-full px-4 py-3 bg-ivory border border-charcoal/15 font-semibold focus:outline-none focus:border-champagne">
-                                            ${cfg.packages.map(p => `<option value="${p.name}" data-price="${p.price}">${p.name} &mdash; ${formatRupiah(p.price)}</option>`).join('')}
+                                            ${cfg.packages.map(p => `<option value="${p.name}" data-price="${p.price}" ${selectedBookingPackageName === p.name ? 'selected' : ''}>${p.name} — ${formatRupiah(p.price)}</option>`).join('')}
                                         </select>
                                     </div>
                                     <div>
                                         <label class="block font-semibold uppercase tracking-wider text-charcoalSoft mb-1.5">Kota / Lokasi Venue *</label>
-                                        <input type="text" id="booking-location" required placeholder="Surabaya / Bali / Bromo" class="w-full px-4 py-3 bg-ivory border border-charcoal/15 focus:outline-none focus:border-champagne">
+                                        <input type="text" id="booking-location" required value="${selectedBookingLocation}" placeholder="Surabaya / Bali / Bromo" class="w-full px-4 py-3 bg-ivory border border-charcoal/15 focus:outline-none focus:border-champagne">
                                     </div>
                                     <div class="sm:col-span-2">
                                         <label class="block font-semibold uppercase tracking-wider text-charcoalSoft mb-1.5">
@@ -1842,40 +1784,54 @@
                                     </div>
                                 </div>
 
-                                <!-- Pembayaran DP & Upload Bukti Transfer -->
-                                <div class="pt-4 border-t border-charcoal/10 grid grid-cols-1 md:grid-cols-2 gap-5 text-xs">
-                                    <div class="p-5 bg-ivory border border-champagne/35 space-y-3">
-                                        <div class="flex items-center justify-between">
-                                            <span class="text-[11px] font-bold uppercase tracking-wider text-champagneDark">
-                                                <i class="fa-solid fa-building-columns mr-1"></i> Rekening Resmi Studio
-                                            </span>
-                                            <span class="px-2 py-0.5 bg-champagneLight text-champagneDark text-[10px] font-semibold">Transfer DP ${bSet.dpPercentage}%</span>
-                                        </div>
-                                        <div class="p-3.5 bg-white border border-charcoal/10 space-y-1">
-                                            <span class="text-[11px] text-charcoalSoft block">${bSet.bankName || 'Bank Central Asia (BCA)'}</span>
-                                            <div class="flex items-center justify-between gap-2">
-                                                <strong class="font-mono text-lg tracking-wider text-charcoal">${bSet.bankAccountNumber || '8820918472'}</strong>
-                                                <button type="button" onclick="copyStudioBankAccount()" class="px-3 py-1 bg-charcoal hover:bg-champagne text-white text-[10px] uppercase tracking-wider font-semibold transition-colors">
+                                <!-- Kotak Rekening Transfer & Upload Bukti Pembayaran DP -->
+                                <div class="pt-4 border-t border-charcoal/10 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch text-xs">
+                                    <div class="lg:col-span-6 p-5 bg-ivory border border-champagne/40 flex flex-col justify-between space-y-3">
+                                        <div>
+                                            <span class="text-[10px] font-bold uppercase tracking-[0.22em] text-champagneDark block">Rekening Resmi Pembayaran DP</span>
+                                            <h4 class="font-serif text-xl font-semibold text-charcoal mt-1">${bankName}</h4>
+                                            <div class="mt-2 p-3 bg-white border border-charcoal/15 flex items-center justify-between gap-2">
+                                                <span class="font-mono text-base sm:text-lg font-bold tracking-wider text-charcoal">${bankAcc}</span>
+                                                <button type="button" onclick="copyTextToClipboard('${bankAcc}', 'Nomor rekening ${bankAcc} disalin!')" class="px-3 py-1.5 bg-charcoal hover:bg-champagne text-white text-[11px] font-semibold uppercase tracking-wider transition-colors">
                                                     <i class="fa-regular fa-copy mr-1"></i> Salin
                                                 </button>
                                             </div>
-                                            <span class="text-xs font-semibold text-charcoal block">a.n. ${bSet.bankAccountHolder || 'OLORIS PICTURE STUDIO'}</span>
+                                            <p class="text-[11px] text-charcoalSoft mt-2">Atas Nama: <strong class="text-charcoal">${bankHolder}</strong></p>
                                         </div>
                                         <p class="text-[11px] text-charcoalSoft leading-relaxed">
-                                            Silakan transfer DP sesuai estimasi di bawah lalu unggah bukti transfer agar jadwal Anda segera dikunci oleh tim Admin &amp; Finance.
+                                            Silakan transfer DP sesuai estimasi di bawah, lalu unggah foto bukti transfer di samping untuk mempercepat penguncian tanggal acara Anda.
                                         </p>
                                     </div>
 
-                                    <div class="p-5 bg-ivory border border-charcoal/15 space-y-3">
-                                        <label for="booking-transfer-file" class="block text-[11px] font-bold uppercase tracking-wider text-charcoalSoft">
-                                            <i class="fa-solid fa-receipt text-champagne mr-1"></i> Upload Foto Bukti Transfer DP (Opsional)
-                                        </label>
-                                        <input type="file" id="booking-transfer-file" accept="image/*" onchange="handleTransferProofSelect(this)" class="w-full text-xs bg-white border border-charcoal/15 p-2.5 file:mr-3 file:py-1.5 file:px-3 file:border-0 file:bg-champagne file:text-white file:text-xs file:font-semibold hover:file:bg-champagneDark cursor-pointer">
-                                        <div id="booking-transfer-preview-wrap" class="hidden p-2.5 bg-white border border-emerald-200 flex items-center gap-3">
-                                            <img id="booking-transfer-preview-img" src="" alt="Preview Bukti Transfer" class="w-16 h-16 object-cover border border-charcoal/10">
-                                            <div class="min-w-0 flex-1">
-                                                <span class="text-[11px] font-bold text-emerald-700 block"><i class="fa-solid fa-circle-check mr-1"></i>Foto Bukti Siap Dikirim</span>
-                                                <span id="booking-transfer-preview-name" class="text-[11px] text-charcoalSoft truncate block"></span>
+                                    <div class="lg:col-span-6 p-5 bg-ivory border border-charcoal/15 flex flex-col justify-between space-y-3">
+                                        <div class="space-y-2">
+                                            <label class="block text-[11px] font-bold uppercase tracking-wider text-charcoal">
+                                                <i class="fa-solid fa-receipt text-champagne mr-1.5"></i> Upload Foto Bukti Transfer DP
+                                            </label>
+                                            <input type="file" id="booking-transfer-proof" accept="image/*" onchange="handleBookingTransferProofSelect(this)" class="w-full p-2.5 bg-white border border-charcoal/20 text-xs file:mr-3 file:py-1.5 file:px-3 file:border-0 file:bg-champagne file:text-white file:text-xs file:font-semibold hover:file:bg-champagneDark cursor-pointer">
+                                        </div>
+
+                                        <div id="booking-proof-preview-wrap" class="hidden p-2.5 bg-white border border-emerald-200 flex items-center justify-between gap-3">
+                                            <div class="flex items-center gap-3 min-w-0">
+                                                <img id="booking-proof-preview-img" src="" alt="Bukti Transfer" class="w-12 h-12 object-cover border border-charcoal/15 shrink-0">
+                                                <div class="min-w-0">
+                                                    <span class="text-[11px] font-bold text-emerald-800 block">Bukti Terlampir</span>
+                                                    <span id="booking-proof-preview-name" class="text-[10px] text-charcoalSoft truncate block"></span>
+                                                </div>
+                                            </div>
+                                            <button type="button" onclick="clearBookingTransferProof()" class="px-2.5 py-1 bg-red-50 text-red-700 text-[10px] font-semibold hover:bg-red-600 hover:text-white">
+                                                Hapus
+                                            </button>
+                                        </div>
+
+                                        <div class="grid grid-cols-2 gap-2.5">
+                                            <div>
+                                                <label class="block text-[10px] font-semibold uppercase text-charcoalSoft mb-1">Nama Pengirim Rekening</label>
+                                                <input type="text" id="booking-transfer-sender" placeholder="a.n. Pengirim" class="w-full px-3 py-2 bg-white border border-charcoal/15">
+                                            </div>
+                                            <div>
+                                                <label class="block text-[10px] font-semibold uppercase text-charcoalSoft mb-1">Nominal Ditransfer (Rp)</label>
+                                                <input type="number" id="booking-transfer-nominal" placeholder="Contoh: 2550000" class="w-full px-3 py-2 bg-white border border-charcoal/15 font-mono">
                                             </div>
                                         </div>
                                     </div>
@@ -1926,7 +1882,7 @@
                 `Kode Lacak: ${proj.code}\nPasangan: ${proj.clientName}\nPaket: ${proj.packageName}\nWhatsApp: ${proj.whatsapp}\nGoogle Drive: ${proj.driveLinks?.rawPreview || bSet.googleDriveMasterUrl}`
             );
             const location = encodeURIComponent(proj.location || '');
-            const addGuest = encodeURIComponent(bSet.googleCalendarEmail || 'freelanceoloris@gmail.com');
+            const addGuest = encodeURIComponent(bSet.googleCalendarEmail || 'olorispictures@gmail.com');
             return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${cleanDate}/${cleanDate}&details=${details}&location=${location}&add=${addGuest}`;
         }
 
@@ -1945,6 +1901,9 @@
                 driveUrlInput = 'https://' + driveUrlInput;
             }
 
+            const transferSender = (document.getElementById('booking-transfer-sender')?.value || '').trim();
+            const transferNominal = Number(document.getElementById('booking-transfer-nominal')?.value || 0);
+
             const addons = [];
             let addonPrice = 0;
             document.querySelectorAll('.booking-addon-checkbox:checked').forEach(cb => {
@@ -1958,18 +1917,10 @@
             });
 
             const prefix = db.siteConfig.bookingSettings?.codePrefix || 'OLR';
-            let newCode = `${prefix}-${Math.floor(1000 + Math.random() * 9000)}`;
-            while (db.projects.some(p => p.code === newCode)) {
-                newCode = `${prefix}-${Math.floor(1000 + Math.random() * 9000)}`;
-            }
+            const newCode = `${prefix}-${Math.floor(1000 + Math.random() * 9000)}`;
             const masterDrive = db.siteConfig.bookingSettings?.googleDriveMasterUrl || 'https://drive.google.com';
 
-            const now = new Date();
-            const uploadTs = now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) + ', ' +
-                             now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-
-            const hasTransferProof = Boolean(pendingTransferProofDataUrl);
-
+            const hasProof = Boolean(pendingTransferProofDataUrl);
             const newProj = {
                 code: newCode,
                 clientName,
@@ -1980,15 +1931,19 @@
                 location,
                 stage: 1,
                 totalAmount: pkgPrice + addonPrice,
-                paidAmount: 0,
-                paymentStatus: hasTransferProof ? 'Bukti DP Diunggah (Menunggu Verifikasi)' : 'Menunggu Verifikasi DP',
+                paidAmount: transferNominal,
+                paymentStatus: hasProof
+                    ? `Bukti DP Diunggah${transferSender ? ' (a.n. ' + transferSender + ')' : ''} — Menunggu Verifikasi`
+                    : 'Menunggu Verifikasi DP',
+                transferProof: hasProof ? {
+                    imageDataUrl: pendingTransferProofDataUrl,
+                    fileName: pendingTransferProofFileName,
+                    senderName: transferSender,
+                    nominal: transferNominal,
+                    uploadedAt: new Date().toLocaleString('id-ID')
+                } : null,
                 addons,
                 customData,
-                transferProof: hasTransferProof ? {
-                    image: pendingTransferProofDataUrl,
-                    fileName: pendingTransferProofFileName || 'bukti_transfer.jpg',
-                    uploadedAt: uploadTs
-                } : null,
                 driveLinks: {
                     rawPreview: driveUrlInput || masterDrive,
                     finalEdited: '',
@@ -1999,9 +1954,9 @@
                     selectedFilenamesText: '',
                     revisionNote: '',
                     submittedAt: '',
-                    status: 'Menunggu Sesi Pemotretan'
+                    status: 'Sudah Booking'
                 },
-                studioNote: 'Terima kasih telah melakukan reservasi! Tim admin akan segera memverifikasi jadwal & folder Google Drive Anda.',
+                studioNote: 'Terima kasih telah melakukan reservasi! Tim admin akan segera memverifikasi jadwal, bukti transfer, & folder Google Drive Anda.',
                 crew: {
                     leadPhotographer: 'Belum Ditugaskan',
                     secondPhotographer: 'Belum Ditugaskan',
@@ -2013,17 +1968,17 @@
 
             db.projects.unshift(newProj);
             saveDatabase('Booking Publik', `Reservasi baru masuk: ${clientName} (${newCode})`);
+            pushToCloudSync(newProj);
             applySiteThemeAndHeader();
 
-            const bookingForm = document.getElementById('unified-booking-form');
-            if (bookingForm) bookingForm.reset();
-            pendingTransferProofDataUrl = '';
-            pendingTransferProofFileName = '';
-            document.getElementById('booking-transfer-preview-wrap')?.classList.add('hidden');
+            document.getElementById('unified-booking-form')?.reset();
+            clearBookingTransferProof();
+            selectedBookingPackageName = '';
+            selectedBookingLocation = '';
             recalculateBookingTotal();
 
             const calUrl = buildGoogleCalendarLink(newProj);
-            const waText = encodeURIComponent(`Halo Oloris Picture, saya *${clientName}* telah melakukan booking paket *${packageName}* untuk tanggal *${eventDate}* di *${location}*.\nKode Lacak: *${newCode}*`);
+            const waText = encodeURIComponent(`Halo Oloris Picture, saya *${clientName}* telah melakukan booking paket *${packageName}* untuk tanggal *${eventDate}* di *${location}*.\nKode Lacak: *${newCode}*${hasProof ? '\nBukti transfer DP sudah saya unggah di form booking.' : ''}`);
             const waUrl = `https://wa.me/${db.siteConfig.whatsappNumber}?text=${waText}`;
 
             const box = document.getElementById('booking-success-box');
@@ -2089,6 +2044,7 @@
                     </div>
                 </div>
 
+                <!-- 6-Stage Progress Timeline -->
                 <div class="bg-white p-6 sm:p-8 border border-charcoal/10 shadow-sm space-y-6">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <h2 class="font-serif text-2xl text-charcoal">Tahapan Proses Foto &amp; Editing</h2>
@@ -2118,6 +2074,7 @@
                     </div>
                 </div>
 
+                <!-- Google Drive Links & Text Input for Selected Filenames -->
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                     <div class="lg:col-span-5 bg-white p-6 border border-charcoal/10 shadow-sm space-y-4">
                         <h3 class="font-serif text-2xl text-charcoal">Tautan Google Drive Anda</h3>
@@ -2232,10 +2189,6 @@
             pendingTargetRole = null;
             document.getElementById('role-switch-notice')?.classList.add('hidden');
             document.getElementById('auth-modal')?.classList.add('hidden');
-            const switcher = document.getElementById('quick-role-switcher');
-            if (switcher && activeStaffUser) {
-                switcher.value = activeStaffUser.role;
-            }
         }
 
         function switchAuthTab(tab) {
@@ -2615,19 +2568,6 @@
             showToast('Website dikembalikan ke pengaturan default.');
         }
 
-        function setProjectSelectionStatus(code, statusLabel, suggestedStage) {
-            const proj = db.projects.find(p => p.code === code);
-            if (!proj) return;
-            if (!proj.photoSelection) proj.photoSelection = { quota: 100, selectedFilenamesText: '', revisionNote: '', submittedAt: '', status: '' };
-            proj.photoSelection.status = statusLabel;
-            if (suggestedStage) {
-                proj.stage = suggestedStage;
-            }
-            saveDatabase(`${activeStaffUser.name} (${activeStaffUser.roleLabel})`, `Mengubah status proyek ${proj.code} menjadi "${statusLabel}" (Tahap ${proj.stage}).`);
-            showToast(`Status ${proj.clientName} diubah ke: ${statusLabel}`);
-            renderAdminPortal();
-        }
-
         // =====================================================================
         // VIEW 3: MULTI-ROLE ADMIN ERP & SUPER ADMIN CMS
         // =====================================================================
@@ -2639,7 +2579,7 @@
             }
             const role = activeStaffUser.role;
             document.getElementById('admin-staff-name').textContent = activeStaffUser.name;
-            document.getElementById('admin-staff-role').textContent = `${activeStaffUser.roleLabel} • ${activeStaffUser.division || ''}`;
+            document.getElementById('admin-staff-role').textContent = `${activeStaffUser.roleLabel} &bull; ${activeStaffUser.division || ''}`;
             const switcher = document.getElementById('quick-role-switcher');
             if (switcher) {
                 switcher.value = role;
@@ -2663,8 +2603,8 @@
                 navItems.push({ id: 'finance', icon: 'fa-file-invoice-dollar', label: 'Keuangan, Invoice & Laba' });
             }
             if (role === 'production') {
-                navItems.push({ id: 'production_work', icon: 'fa-camera-retro', label: 'Jadwal & Upload Hasil Kru' });
-                navItems.push({ id: 'crew', icon: 'fa-clipboard-list', label: 'Job Desk & SOP Divisi' });
+                navItems.push({ id: 'production_work', icon: 'fa-camera-retro', label: 'Jadwal Klien & Upload Drive' });
+                navItems.push({ id: 'crew', icon: 'fa-clipboard-list', label: 'Divisi Tim, Job Desk & SOP' });
             }
 
             if (!navItems.some(n => n.id === activeAdminModule) && navItems.length) {
@@ -2688,73 +2628,64 @@
 
             if (activeAdminModule === 'cms') renderModuleSuperAdminCMS(content);
             else if (activeAdminModule === 'projects') renderModuleProjectsAndDrive(content);
-            else if (activeAdminModule === 'production_work') renderModuleCrewProductionWorkspace(content);
+            else if (activeAdminModule === 'production_work') renderModuleCrewWorkspace(content);
             else if (activeAdminModule === 'crew') renderModuleCrew(content);
             else if (activeAdminModule === 'finance') renderModuleFinance(content);
         }
 
-        /**
-         * Dedicated workspace for Photo, Video & Editor Crew:
-         * Focuses strictly on schedules assigned by Admin, client booking form details,
-         * and Google Drive upload links + production status updates.
-         */
-        function renderModuleCrewProductionWorkspace(container) {
-            const staffName = activeStaffUser?.name || '';
-            const staffDivision = activeStaffUser?.division || 'Tim Produksi';
+        // --- MODULE: CREW FOCUSED WORKSPACE (SCHEDULE FROM ADMIN + CLIENT FORM + GOOGLE DRIVE UPLOAD) ---
+        function setCrewProjectScope(scope) {
+            crewProjectScopeFilter = scope;
+            renderAdminPortal();
+        }
 
-            const isAssignedToCurrentCrew = (proj) => {
-                const c = proj.crew || {};
-                return c.leadPhotographer === staffName || c.secondPhotographer === staffName || c.editor === staffName;
-            };
+        function saveCrewDriveUpload(code) {
+            const proj = db.projects.find(p => p.code === code);
+            if (!proj) return;
+            const rawVal = (document.getElementById(`crew-up-raw-${code}`)?.value || '').trim();
+            const finalVal = (document.getElementById(`crew-up-final-${code}`)?.value || '').trim();
+            const videoVal = (document.getElementById(`crew-up-video-${code}`)?.value || '').trim();
+            const noteVal = (document.getElementById(`crew-up-note-${code}`)?.value || '').trim();
 
-            const getAssignedRolesForCrew = (proj) => {
-                const c = proj.crew || {};
-                const roles = [];
-                if (c.leadPhotographer === staffName) roles.push('Tim Foto (Lead)');
-                if (c.secondPhotographer === staffName) roles.push('Tim Video / Drone');
-                if (c.editor === staffName) roles.push('Editor & Colorist');
-                return roles;
-            };
+            proj.driveLinks.rawPreview = rawVal;
+            proj.driveLinks.finalEdited = finalVal;
+            proj.driveLinks.videoTeaser = videoVal;
+            if (noteVal) proj.crew.taskStatus = noteVal;
 
-            const myProjects = db.projects.filter(isAssignedToCurrentCrew);
-            const displayedProjects = crewProjectScopeFilter === 'mine' ? myProjects : db.projects;
+            saveDatabase(`${activeStaffUser.name} (${activeStaffUser.division || 'Kru'})`, `Mengunggah/memperbarui link Google Drive hasil produksi untuk proyek ${proj.code}.`);
+            showToast(`Link upload Google Drive untuk ${proj.clientName} berhasil disimpan!`);
+            renderAdminPortal();
+        }
 
-            const crewQuickStatuses = [
-                { label: 'Sesi Pemotretan Berjalan', stage: 2 },
-                { label: 'Backup & Kurasi RAW', stage: 2 },
-                { label: 'Upload Drive Preview', stage: 3 },
-                { label: 'Masih Di-Edit / Retouching', stage: 5 },
-                { label: 'Render Video & Teaser', stage: 5 },
-                { label: 'Selesai & Final Drive Siap', stage: 6 }
-            ];
+        function renderModuleCrewWorkspace(container) {
+            const staffName = (activeStaffUser?.name || '').trim().toLowerCase();
+            const assignedProjects = db.projects.filter(p => {
+                const c = p.crew || {};
+                return (c.leadPhotographer || '').toLowerCase() === staffName ||
+                       (c.secondPhotographer || '').toLowerCase() === staffName ||
+                       (c.editor || '').toLowerCase() === staffName;
+            });
+
+            const displayedProjects = crewProjectScopeFilter === 'mine' ? assignedProjects : db.projects;
+            const crewQuickStatuses = SELECTION_EDITING_STATUSES.filter(st => st.stage >= 2);
+            const masterDrive = db.siteConfig.bookingSettings?.googleDriveMasterUrl || 'https://drive.google.com';
 
             container.innerHTML = `
                 <div class="space-y-6 fade-in">
-                    <!-- Header Fokus Kru -->
-                    <div class="bg-white p-6 rounded-2xl border border-champagne/30 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div class="bg-white p-6 rounded-2xl border border-charcoal/10 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div>
-                            <span class="text-[11px] uppercase tracking-widest text-champagne font-bold">
-                                <i class="fa-solid fa-camera-retro mr-1"></i> Portal Kerja Kru &bull; ${staffDivision}
-                            </span>
-                            <h3 class="font-serif text-2xl sm:text-3xl font-semibold text-charcoal mt-0.5">
-                                Jadwal Liputan, Form Klien &amp; Tempat Upload
-                            </h3>
-                            <p class="text-xs text-charcoalSoft mt-1">
-                                Menampilkan jadwal klien yang telah dibagi oleh Admin untuk <strong>${staffName}</strong> beserta detail form booking &amp; folder upload Google Drive.
-                            </p>
+                            <span class="text-[11px] uppercase tracking-widest text-champagne font-bold">Workspace Kru Foto, Video &amp; Editor</span>
+                            <h3 class="font-serif text-2xl sm:text-3xl font-semibold text-charcoal">Jadwal Client &amp; Upload Hasil Google Drive</h3>
+                            <p class="text-xs text-charcoalSoft mt-0.5">Menampilkan jadwal form booking klien yang sudah dibagi oleh Admin untuk <strong>${activeStaffUser.name}</strong> (${activeStaffUser.division || 'Tim Produksi'}).</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <button type="button" onclick="crewProjectScopeFilter='mine'; renderAdminPortal();" class="px-4 py-2.5 rounded-xl text-xs font-semibold transition-all ${
-                                crewProjectScopeFilter === 'mine'
-                                    ? 'bg-charcoal text-white shadow'
-                                    : 'bg-ivory text-charcoalSoft border border-charcoal/15 hover:border-champagne'
+                            <button type="button" onclick="setCrewProjectScope('mine')" class="px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+                                crewProjectScopeFilter === 'mine' ? 'bg-charcoal text-white shadow' : 'bg-ivory text-charcoalSoft hover:bg-champagneLight'
                             }">
-                                Tugas Saya (${myProjects.length})
+                                Tugas Saya (${assignedProjects.length})
                             </button>
-                            <button type="button" onclick="crewProjectScopeFilter='all'; renderAdminPortal();" class="px-4 py-2.5 rounded-xl text-xs font-semibold transition-all ${
-                                crewProjectScopeFilter === 'all'
-                                    ? 'bg-champagne text-white shadow'
-                                    : 'bg-ivory text-charcoalSoft border border-charcoal/15 hover:border-champagne'
+                            <button type="button" onclick="setCrewProjectScope('all')" class="px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+                                crewProjectScopeFilter === 'all' ? 'bg-champagne text-white shadow' : 'bg-ivory text-charcoalSoft hover:bg-champagneLight'
                             }">
                                 Semua Jadwal Tim (${db.projects.length})
                             </button>
@@ -2764,47 +2695,43 @@
                     ${displayedProjects.length === 0 ? `
                         <div class="bg-white p-10 rounded-2xl border border-charcoal/10 text-center space-y-3">
                             <div class="w-12 h-12 mx-auto rounded-full bg-champagneLight text-champagneDark flex items-center justify-center text-lg">
-                                <i class="fa-regular fa-calendar-xmark"></i>
+                                <i class="fa-regular fa-calendar-check"></i>
                             </div>
-                            <h4 class="font-serif text-2xl text-charcoal">Belum Ada Jadwal Tugas untuk ${staffName}</h4>
-                            <p class="text-xs text-charcoalSoft max-w-md mx-auto">
-                                Admin Operasional belum membagi jadwal proyek ke akun Anda. Klik <strong>Semua Jadwal Tim</strong> untuk melihat jadwal keseluruhan studio.
-                            </p>
+                            <h4 class="font-serif text-2xl text-charcoal">Belum Ada Jadwal Tugas yang Dibagikan</h4>
+                            <p class="text-xs text-charcoalSoft max-w-md mx-auto">Admin belum menetapkan jadwal liputan/editing untuk <strong>${activeStaffUser.name}</strong>. Anda dapat melihat seluruh jadwal studio melalui tombol di atas.</p>
+                            <button type="button" onclick="setCrewProjectScope('all')" class="px-5 py-2.5 rounded-xl bg-charcoal text-white text-xs font-semibold">
+                                Lihat Semua Jadwal Studio
+                            </button>
                         </div>
                     ` : `
                         <div class="space-y-6">
                             ${displayedProjects.map(p => {
-                                const myRoles = getAssignedRolesForCrew(p);
+                                const rolesForMe = [];
+                                if ((p.crew.leadPhotographer || '').toLowerCase() === staffName) rolesForMe.push('Tim Foto (Lead)');
+                                if ((p.crew.secondPhotographer || '').toLowerCase() === staffName) rolesForMe.push('Tim Video / Drone');
+                                if ((p.crew.editor || '').toLowerCase() === staffName) rolesForMe.push('Editor & Colorist');
+
                                 const customEntries = Object.entries(p.customData || {});
-                                const currentStatus = (p.photoSelection?.status || 'Terjadwal').trim();
+                                const currentStatus = (p.photoSelection?.status || '').trim();
+
                                 return `
-                                    <div class="bg-white p-6 rounded-2xl border border-charcoal/15 shadow-sm space-y-5">
-                                        <!-- Baris Atas: Jadwal & Peran Kru dari Admin -->
+                                    <div class="bg-white p-6 rounded-2xl border border-charcoal/10 shadow-sm space-y-5">
                                         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-charcoal/10">
-                                            <div class="space-y-1">
+                                            <div>
                                                 <div class="flex flex-wrap items-center gap-2">
                                                     <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded bg-charcoal text-champagneLight">${p.code}</span>
                                                     <h4 class="font-serif text-2xl sm:text-3xl font-semibold text-charcoal">${p.clientName}</h4>
-                                                    ${myRoles.length ? myRoles.map(r => `
-                                                        <span class="px-2.5 py-0.5 rounded-full bg-champagne text-white text-[10px] font-bold uppercase tracking-wider">
-                                                            <i class="fa-solid fa-user-check mr-1"></i>Tugas Anda: ${r}
-                                                        </span>
-                                                    `).join('') : `
-                                                        <span class="px-2.5 py-0.5 rounded-full bg-ivoryWarm text-charcoalSoft text-[10px] font-semibold">
-                                                            Jadwal Tim Lain
-                                                        </span>
-                                                    `}
+                                                    ${rolesForMe.length ? `<span class="px-3 py-0.5 rounded-full bg-champagne text-white text-[11px] font-bold">Peran Anda: ${rolesForMe.join(' & ')}</span>` : ''}
                                                 </div>
-                                                <div class="flex flex-wrap items-center gap-4 text-xs text-charcoalSoft pt-1">
-                                                    <span><i class="fa-regular fa-calendar text-champagne mr-1"></i><strong>Tanggal:</strong> ${p.eventDate}</span>
-                                                    <span><i class="fa-solid fa-location-dot text-champagne mr-1"></i><strong>Lokasi:</strong> ${p.location}</span>
-                                                    <span><i class="fa-solid fa-camera text-champagne mr-1"></i><strong>Paket:</strong> ${p.packageName}</span>
-                                                </div>
+                                                <p class="text-xs text-charcoalSoft mt-1">
+                                                    <i class="fa-regular fa-calendar text-champagne mr-1"></i><strong>${p.eventDate}</strong> &bull;
+                                                    <i class="fa-solid fa-location-dot text-champagne mx-1"></i><strong>${p.location}</strong> &bull;
+                                                    Paket: <strong>${p.packageName}</strong>
+                                                </p>
                                             </div>
-
-                                            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                                            <div class="flex flex-wrap items-center gap-2">
                                                 <a href="${buildGoogleCalendarLink(p)}" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl bg-ivory border border-charcoal/15 text-xs font-semibold text-charcoal hover:border-champagne">
-                                                    <i class="fa-regular fa-calendar-plus text-champagne mr-1"></i> Simpan Kalender
+                                                    <i class="fa-regular fa-calendar-plus text-champagne mr-1"></i> Simpan ke Kalender
                                                 </a>
                                                 <a href="https://wa.me/${(p.whatsapp || '').replace(/^0/, '62')}" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold">
                                                     <i class="fa-brands fa-whatsapp mr-1"></i> Hubungi Klien
@@ -2812,141 +2739,101 @@
                                             </div>
                                         </div>
 
-                                        <!-- 2 Kolom Utama: Ringkasan Form Client & Tempat Upload Google Drive -->
-                                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 text-xs">
-                                            <!-- KOLOM 1: DETAIL FORM BOOKING CLIENT -->
-                                            <div class="lg:col-span-5 p-4 rounded-2xl bg-ivory border border-charcoal/10 space-y-3">
+                                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                                            <!-- Detail Form Booking Client -->
+                                            <div class="lg:col-span-5 p-5 rounded-2xl bg-ivory border border-charcoal/10 space-y-3 text-xs">
                                                 <div class="flex items-center justify-between border-b border-charcoal/10 pb-2">
-                                                    <span class="font-bold uppercase tracking-wider text-charcoal">
-                                                        <i class="fa-solid fa-file-lines text-champagne mr-1.5"></i>Detail Form Booking Client
+                                                    <span class="text-[11px] font-bold uppercase tracking-wider text-charcoal">
+                                                        <i class="fa-solid fa-file-lines text-champagne mr-1.5"></i> Detail Form Booking Client
                                                     </span>
-                                                    <span class="text-[11px] font-semibold text-champagneDark">${p.crew?.taskStatus || 'Siap Liputan'}</span>
+                                                    <span class="px-2 py-0.5 rounded bg-white border border-charcoal/10 font-semibold text-[10px]">${p.paymentStatus}</span>
                                                 </div>
 
-                                                <div class="space-y-2">
-                                                    <div class="flex justify-between gap-2">
-                                                        <span class="text-charcoalSoft">Nama Pasangan:</span>
-                                                        <strong class="text-charcoal text-right">${p.clientName}</strong>
-                                                    </div>
-                                                    <div class="flex justify-between gap-2">
-                                                        <span class="text-charcoalSoft">Kontak WA / Email:</span>
-                                                        <strong class="text-charcoal text-right">${p.whatsapp}</strong>
-                                                    </div>
-                                                    <div class="flex justify-between gap-2">
-                                                        <span class="text-charcoalSoft">Add-Ons Paket:</span>
-                                                        <strong class="text-charcoal text-right">${(p.addons && p.addons.length) ? p.addons.join(', ') : 'Tidak ada add-on'}</strong>
-                                                    </div>
-                                                    ${customEntries.map(([k, v]) => `
-                                                        <div class="flex justify-between gap-2">
-                                                            <span class="text-charcoalSoft">${k}:</span>
-                                                            <strong class="text-charcoal text-right">${v}</strong>
-                                                        </div>
-                                                    `).join('')}
+                                                <div class="space-y-1.5">
+                                                    <p><span class="text-charcoalSoft">Pasangan:</span> <strong>${p.clientName}</strong></p>
+                                                    <p><span class="text-charcoalSoft">WhatsApp / Email:</span> <strong>${p.whatsapp}</strong> &bull; ${p.email || '-'}</p>
+                                                    <p><span class="text-charcoalSoft">Paket &amp; Add-Ons:</span> <strong>${p.packageName}</strong>${(p.addons && p.addons.length) ? ` (+ ${p.addons.join(', ')})` : ''}</p>
+                                                    <p><span class="text-charcoalSoft">Pembagian Tim:</span> Foto: <strong>${p.crew.leadPhotographer}</strong> | Video: <strong>${p.crew.secondPhotographer}</strong> | Editor: <strong>${p.crew.editor}</strong></p>
+                                                    ${customEntries.map(([k, v]) => `<p><span class="text-charcoalSoft">${k}:</span> <strong>${v}</strong></p>`).join('')}
                                                 </div>
 
-                                                <div class="pt-2 border-t border-charcoal/10 space-y-1.5">
-                                                    <span class="text-[10px] font-bold uppercase text-charcoalSoft block">Pembagian Tim dari Admin:</span>
-                                                    <div class="grid grid-cols-3 gap-1.5 text-[11px]">
-                                                        <div class="p-2 rounded-lg bg-white border border-charcoal/10">
-                                                            <span class="text-charcoalSoft block text-[10px]">Tim Foto</span>
-                                                            <strong class="text-charcoal">${p.crew?.leadPhotographer || '-'}</strong>
-                                                        </div>
-                                                        <div class="p-2 rounded-lg bg-white border border-charcoal/10">
-                                                            <span class="text-charcoalSoft block text-[10px]">Tim Video</span>
-                                                            <strong class="text-charcoal">${p.crew?.secondPhotographer || '-'}</strong>
-                                                        </div>
-                                                        <div class="p-2 rounded-lg bg-white border border-charcoal/10">
-                                                            <span class="text-charcoalSoft block text-[10px]">Editor</span>
-                                                            <strong class="text-charcoal">${p.crew?.editor || '-'}</strong>
-                                                        </div>
+                                                <div class="p-3 rounded-xl bg-white border border-charcoal/10 space-y-1.5">
+                                                    <div class="flex items-center justify-between">
+                                                        <span class="text-[10px] font-bold uppercase text-champagneDark">Kode File Pilihan Klien (Kuota ${p.photoSelection?.quota || 100}):</span>
+                                                        <button type="button" onclick="copyClientSelectedFilenames('${p.code}')" class="text-[11px] font-semibold text-charcoal hover:text-champagneDark">
+                                                            <i class="fa-regular fa-copy mr-1"></i>Salin Kode
+                                                        </button>
                                                     </div>
+                                                    <p class="font-mono text-[11px] text-charcoal break-words">${p.photoSelection?.selectedFilenamesText || 'Klien belum menginput kode file pilihan.'}</p>
+                                                    ${p.photoSelection?.revisionNote ? `<p class="text-[11px] text-amber-800 bg-amber-50 p-2 rounded-lg mt-1"><strong>Catatan Klien:</strong> ${p.photoSelection.revisionNote}</p>` : ''}
                                                 </div>
-
-                                                ${p.photoSelection?.selectedFilenamesText ? `
-                                                    <div class="p-3 rounded-xl bg-white border border-champagne/40 space-y-1">
-                                                        <div class="flex items-center justify-between">
-                                                            <span class="text-[10px] font-bold uppercase text-champagneDark">Kode File Pilihan Klien:</span>
-                                                            <button type="button" onclick="copyClientSelectedFilenames('${p.code}')" class="text-[11px] font-semibold text-charcoal hover:text-champagneDark">
-                                                                <i class="fa-regular fa-copy mr-1"></i>Salin
-                                                            </button>
-                                                        </div>
-                                                        <p class="font-mono text-[11px] text-charcoal break-words">${p.photoSelection.selectedFilenamesText}</p>
-                                                        ${p.photoSelection.revisionNote ? `<p class="text-[11px] text-charcoalSoft italic">Catatan Klien: "${p.photoSelection.revisionNote}"</p>` : ''}
-                                                    </div>
-                                                ` : ''}
                                             </div>
 
-                                            <!-- KOLOM 2: TEMPAT UPLOAD GOOGLE DRIVE & UPDATE PROGRES KRU -->
-                                            <div class="lg:col-span-7 p-4 rounded-2xl bg-ivoryWarm/60 border border-champagne/30 space-y-4">
-                                                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-charcoal/10 pb-2">
-                                                    <span class="font-bold uppercase tracking-wider text-charcoal">
-                                                        <i class="fa-brands fa-google-drive text-champagne mr-1.5"></i>Tempat Upload &amp; Tautan Hasil Foto / Video
-                                                    </span>
-                                                    <span class="px-2.5 py-0.5 rounded-full bg-charcoal text-champagneLight text-[11px] font-semibold">
-                                                        Status: ${currentStatus}
-                                                    </span>
+                                            <!-- Tempat Upload Google Drive Hasil Foto & Video -->
+                                            <div class="lg:col-span-7 p-5 rounded-2xl bg-ivory border border-champagne/40 space-y-4 text-xs">
+                                                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-charcoal/10 pb-2.5">
+                                                    <div>
+                                                        <span class="text-[11px] font-bold uppercase tracking-wider text-champagneDark block">
+                                                            <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i> Tempat Upload Google Drive (Foto &amp; Video)
+                                                        </span>
+                                                        <p class="text-[11px] text-charcoalSoft">Buka folder Google Drive untuk mengunggah file, lalu simpan tautan folder hasilnya di bawah.</p>
+                                                    </div>
+                                                    <a href="${p.driveLinks.rawPreview || masterDrive}" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl bg-charcoal hover:bg-champagne text-white font-semibold flex items-center gap-1.5">
+                                                        <i class="fa-brands fa-google-drive"></i> Buka Folder Upload
+                                                    </a>
                                                 </div>
 
-                                                <!-- 3 Slot Upload Google Drive -->
                                                 <div class="space-y-3">
-                                                    <div class="p-3 rounded-xl bg-white border border-charcoal/10 space-y-1.5">
-                                                        <div class="flex items-center justify-between">
-                                                            <label class="font-bold text-charcoal"><i class="fa-solid fa-folder-open text-champagne mr-1"></i>1. Folder Upload Foto RAW / Preview (Tim Foto)</label>
-                                                            <a href="${p.driveLinks?.rawPreview || db.siteConfig.bookingSettings?.googleDriveMasterUrl || 'https://drive.google.com'}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-champagneLight text-champagneDark font-semibold hover:bg-champagne hover:text-white transition-colors">
-                                                                <i class="fa-solid fa-cloud-arrow-up mr-1"></i>Buka Folder Upload
-                                                            </a>
+                                                    <div>
+                                                        <div class="flex items-center justify-between mb-1">
+                                                            <label class="font-bold text-charcoal">1. Link Folder RAW / Preview Foto</label>
+                                                            ${p.driveLinks.rawPreview ? `<a href="${p.driveLinks.rawPreview}" target="_blank" rel="noopener" class="text-champagneDark font-semibold hover:underline">Buka Drive &rarr;</a>` : ''}
                                                         </div>
-                                                        <input type="url" id="crew-upload-raw-${p.code}" value="${p.driveLinks?.rawPreview || ''}" placeholder="Tempel link folder Google Drive Preview / RAW setelah upload..." class="w-full px-3 py-2 rounded-lg bg-ivory border border-charcoal/15">
+                                                        <input type="url" id="crew-up-raw-${p.code}" value="${p.driveLinks.rawPreview || ''}" placeholder="Tempel link folder Google Drive RAW / Preview..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-charcoal/15">
                                                     </div>
 
-                                                    <div class="p-3 rounded-xl bg-white border border-charcoal/10 space-y-1.5">
-                                                        <div class="flex items-center justify-between">
-                                                            <label class="font-bold text-charcoal"><i class="fa-solid fa-images text-emerald-700 mr-1"></i>2. Folder Upload Foto Final Edited HD (Editor)</label>
-                                                            <a href="${p.driveLinks?.finalEdited || p.driveLinks?.rawPreview || db.siteConfig.bookingSettings?.googleDriveMasterUrl || 'https://drive.google.com'}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 font-semibold hover:bg-emerald-700 hover:text-white transition-colors">
-                                                                <i class="fa-solid fa-cloud-arrow-up mr-1"></i>Buka Folder Upload
-                                                            </a>
+                                                    <div>
+                                                        <div class="flex items-center justify-between mb-1">
+                                                            <label class="font-bold text-charcoal">2. Link Folder Final Edited Foto (HD)</label>
+                                                            ${p.driveLinks.finalEdited ? `<a href="${p.driveLinks.finalEdited}" target="_blank" rel="noopener" class="text-emerald-700 font-semibold hover:underline">Buka Drive &rarr;</a>` : ''}
                                                         </div>
-                                                        <input type="url" id="crew-upload-final-${p.code}" value="${p.driveLinks?.finalEdited || ''}" placeholder="Tempel link folder Google Drive Final Edited..." class="w-full px-3 py-2 rounded-lg bg-ivory border border-charcoal/15">
+                                                        <input type="url" id="crew-up-final-${p.code}" value="${p.driveLinks.finalEdited || ''}" placeholder="Tempel link folder Google Drive foto hasil edit..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-charcoal/15">
                                                     </div>
 
-                                                    <div class="p-3 rounded-xl bg-white border border-charcoal/10 space-y-1.5">
-                                                        <div class="flex items-center justify-between">
-                                                            <label class="font-bold text-charcoal"><i class="fa-solid fa-film text-charcoal mr-1"></i>3. Folder Upload Video &amp; Teaser (Tim Video)</label>
-                                                            <a href="${p.driveLinks?.videoTeaser || p.driveLinks?.rawPreview || db.siteConfig.bookingSettings?.googleDriveMasterUrl || 'https://drive.google.com'}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-ivoryWarm text-charcoal font-semibold hover:bg-charcoal hover:text-white transition-colors">
-                                                                <i class="fa-solid fa-cloud-arrow-up mr-1"></i>Buka Folder Upload
-                                                            </a>
+                                                    <div>
+                                                        <div class="flex items-center justify-between mb-1">
+                                                            <label class="font-bold text-charcoal">3. Link Folder Video / Teaser Sinematik</label>
+                                                            ${p.driveLinks.videoTeaser ? `<a href="${p.driveLinks.videoTeaser}" target="_blank" rel="noopener" class="text-charcoal font-semibold hover:underline">Buka Drive &rarr;</a>` : ''}
                                                         </div>
-                                                        <input type="url" id="crew-upload-video-${p.code}" value="${p.driveLinks?.videoTeaser || ''}" placeholder="Tempel link folder Google Drive Video / Teaser..." class="w-full px-3 py-2 rounded-lg bg-ivory border border-charcoal/15">
+                                                        <input type="url" id="crew-up-video-${p.code}" value="${p.driveLinks.videoTeaser || ''}" placeholder="Tempel link folder Google Drive video & teaser..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-charcoal/15">
+                                                    </div>
+
+                                                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-1 items-end">
+                                                        <div class="sm:col-span-8">
+                                                            <label class="block text-[10px] font-bold uppercase text-charcoalSoft mb-1">Catatan Progres Kru</label>
+                                                            <input type="text" id="crew-up-note-${p.code}" value="${p.crew.taskStatus || ''}" placeholder="Contoh: RAW sudah di-upload lengkap..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-charcoal/15">
+                                                        </div>
+                                                        <div class="sm:col-span-4">
+                                                            <button type="button" onclick="saveCrewDriveUpload('${p.code}')" class="w-full py-2.5 px-4 rounded-xl bg-champagne hover:bg-champagneDark text-white font-semibold uppercase tracking-wider shadow">
+                                                                Simpan Upload
+                                                            </button>
+                                                        </div>
                                                     </div>
                                                 </div>
 
-                                                <!-- Tombol Cepat Status Kerja Kru -->
-                                                <div class="space-y-1.5">
-                                                    <span class="text-[10px] font-bold uppercase text-charcoalSoft block">Update Status Pengerjaan Kru (1-Klik):</span>
+                                                <div class="pt-2 border-t border-charcoal/10 space-y-2">
+                                                    <span class="block text-[10px] font-bold uppercase tracking-wider text-charcoalSoft">Update Status Kerja Lapangan &amp; Editing:</span>
                                                     <div class="flex flex-wrap gap-1.5">
                                                         ${crewQuickStatuses.map(st => {
-                                                            const active = currentStatus.toLowerCase() === st.label.toLowerCase();
+                                                            const isSelected = currentStatus.toLowerCase() === st.label.toLowerCase();
                                                             return `
-                                                                <button type="button" onclick="setProjectSelectionStatus('${p.code}', '${st.label}', ${st.stage})" class="px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold transition-all ${
-                                                                    active ? 'bg-charcoal text-champagneLight border-charcoal shadow-sm' : 'bg-white text-charcoal border-charcoal/15 hover:border-champagne'
+                                                                <button type="button" onclick="setProjectSelectionStatus('${p.code}', '${st.label}', ${st.stage})" class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition-all ${
+                                                                    isSelected ? st.activeClass : st.badgeClass
                                                                 }">
-                                                                    ${active ? '<i class="fa-solid fa-circle-check mr-1"></i>' : ''}${st.label}
+                                                                    ${st.label}
                                                                 </button>
                                                             `;
                                                         }).join('')}
-                                                    </div>
-                                                </div>
-
-                                                <!-- Catatan Kru & Tombol Simpan Link Upload -->
-                                                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end pt-1">
-                                                    <div class="sm:col-span-8">
-                                                        <label class="block text-[10px] font-bold uppercase text-charcoalSoft mb-1">Catatan Progres / Info Folder untuk Admin &amp; Klien</label>
-                                                        <input type="text" id="crew-upload-note-${p.code}" value="${p.studioNote || ''}" placeholder="Contoh: RAW & Preview foto sudah diupload lengkap ke folder 1..." class="w-full px-3 py-2.5 rounded-xl bg-white border border-charcoal/15">
-                                                    </div>
-                                                    <div class="sm:col-span-4">
-                                                        <button type="button" onclick="saveCrewUploadLinks('${p.code}')" class="w-full py-2.5 px-4 rounded-xl bg-champagne hover:bg-champagneDark text-white font-semibold uppercase tracking-wider shadow">
-                                                            <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Simpan Link Upload
-                                                        </button>
                                                     </div>
                                                 </div>
                                             </div>
@@ -2960,22 +2847,97 @@
             `;
         }
 
-        function saveCrewUploadLinks(code) {
+        // --- MODULE: PROJECTS, PHOTO STAGES, GOOGLE DRIVE & EDIT/DELETE BOOKING ---
+        function setProjectSelectionStatus(code, statusLabel, suggestedStage) {
             const proj = db.projects.find(p => p.code === code);
             if (!proj) return;
-            const rawUrl = (document.getElementById(`crew-upload-raw-${code}`)?.value || '').trim();
-            const finalUrl = (document.getElementById(`crew-upload-final-${code}`)?.value || '').trim();
-            const videoUrl = (document.getElementById(`crew-upload-video-${code}`)?.value || '').trim();
-            const note = (document.getElementById(`crew-upload-note-${code}`)?.value || '').trim();
+            if (!proj.photoSelection) proj.photoSelection = { quota: 100, selectedFilenamesText: '', revisionNote: '', submittedAt: '', status: '' };
+            proj.photoSelection.status = statusLabel;
+            if (suggestedStage) {
+                proj.stage = suggestedStage;
+            }
+            saveDatabase(`${activeStaffUser.name} (${activeStaffUser.roleLabel})`, `Mengubah status proyek ${proj.code} menjadi "${statusLabel}" (Tahap ${proj.stage}).`);
+            showToast(`Status ${proj.clientName} diubah ke: ${statusLabel}`);
+            renderAdminPortal();
+        }
 
-            proj.driveLinks.rawPreview = rawUrl;
-            proj.driveLinks.finalEdited = finalUrl;
-            proj.driveLinks.videoTeaser = videoUrl;
-            if (note) proj.studioNote = note;
-            proj.crew.taskStatus = `Link hasil diupdate oleh ${activeStaffUser.name}`;
+        function openEditProjectForm(code) {
+            editingProjectCode = code;
+            deletingProjectCode = null;
+            renderAdminPortal();
+        }
 
-            saveDatabase(`${activeStaffUser.name} (${activeStaffUser.division || 'Kru'})`, `Mengunggah/memperbarui tautan Google Drive hasil untuk proyek ${proj.code}.`);
-            showToast(`Link upload Google Drive untuk ${proj.clientName} berhasil disimpan!`);
+        function closeEditProjectForm() {
+            editingProjectCode = null;
+            renderAdminPortal();
+        }
+
+        function saveEditedProjectForm(e, code) {
+            e.preventDefault();
+            const proj = db.projects.find(p => p.code === code);
+            if (!proj) return;
+
+            proj.clientName = document.getElementById(`edit-proj-name-${code}`).value.trim();
+            proj.whatsapp = document.getElementById(`edit-proj-wa-${code}`).value.trim();
+            proj.email = document.getElementById(`edit-proj-email-${code}`).value.trim();
+            proj.eventDate = document.getElementById(`edit-proj-date-${code}`).value;
+            proj.packageName = document.getElementById(`edit-proj-pkg-${code}`).value;
+            proj.location = document.getElementById(`edit-proj-loc-${code}`).value.trim();
+            proj.totalAmount = Number(document.getElementById(`edit-proj-total-${code}`).value || 0);
+
+            const selectedAddons = [];
+            document.querySelectorAll(`.edit-proj-addon-${code}:checked`).forEach(cb => {
+                selectedAddons.push(cb.value);
+            });
+            proj.addons = selectedAddons;
+
+            const updatedCustom = {};
+            document.querySelectorAll(`.edit-proj-custom-${code}`).forEach(inp => {
+                if (inp.value.trim()) updatedCustom[inp.dataset.label] = inp.value.trim();
+            });
+            proj.customData = updatedCustom;
+
+            editingProjectCode = null;
+            saveDatabase(`${activeStaffUser.name} (${activeStaffUser.roleLabel})`, `Mengedit detail form booking klien ${proj.clientName} (${proj.code}).`);
+            showToast(`Form booking ${proj.clientName} berhasil diperbarui!`);
+            renderAdminPortal();
+        }
+
+        function recalculateEditedProjectTotal(code) {
+            const pkgSel = document.getElementById(`edit-proj-pkg-${code}`);
+            if (!pkgSel) return;
+            const pkgPrice = Number(pkgSel.options[pkgSel.selectedIndex]?.dataset.price || 0);
+            let addonTotal = 0;
+            document.querySelectorAll(`.edit-proj-addon-${code}:checked`).forEach(cb => {
+                addonTotal += Number(cb.dataset.price || 0);
+            });
+            const totalInp = document.getElementById(`edit-proj-total-${code}`);
+            if (totalInp) totalInp.value = pkgPrice + addonTotal;
+        }
+
+        function requestDeleteProject(code) {
+            deletingProjectCode = code;
+            editingProjectCode = null;
+            renderAdminPortal();
+        }
+
+        function cancelDeleteProject() {
+            deletingProjectCode = null;
+            renderAdminPortal();
+        }
+
+        function confirmDeleteProject(code) {
+            const idx = db.projects.findIndex(p => p.code === code);
+            if (idx === -1) return;
+            const removed = db.projects[idx];
+            db.projects.splice(idx, 1);
+            deletingProjectCode = null;
+            if (activeClientCode === code && db.projects.length) {
+                activeClientCode = db.projects[0].code;
+            }
+            saveDatabase(`${activeStaffUser.name} (${activeStaffUser.roleLabel})`, `Menghapus data booking ${removed.clientName} (${removed.code}).`);
+            applySiteThemeAndHeader();
+            showToast(`Booking ${removed.clientName} (${removed.code}) telah dihapus.`);
             renderAdminPortal();
         }
 
@@ -3009,336 +2971,232 @@
         }
 
         function renderModuleProjectsAndDrive(container) {
-            const canEditOrDeleteProject = activeStaffUser && (activeStaffUser.role === 'superadmin' || activeStaffUser.role === 'admin');
-            const editProj = editingProjectCode ? db.projects.find(item => item.code === editingProjectCode) : null;
-            const customFields = db.siteConfig.customBookingFields || [];
+            const canEditOrDelete = activeStaffUser && (activeStaffUser.role === 'superadmin' || activeStaffUser.role === 'admin');
+            const cfg = db.siteConfig;
 
             container.innerHTML = `
                 <div class="space-y-6 fade-in">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div>
                             <h3 class="font-serif text-2xl font-semibold text-charcoal">Manajemen Proyek, Progres Foto &amp; Google Drive</h3>
-                            <p class="text-xs text-charcoalSoft">Perubahan status tombol, tahapan, link Google Drive, kuota pilihan, dan catatan studio langsung tampil di Portal Lacak Klien.</p>
+                            <p class="text-xs text-charcoalSoft">Super Admin dan Admin dapat mengedit detail form booking, menghapus booking, serta memperbarui status foto &amp; Google Drive klien.</p>
                         </div>
-                        <span class="px-3.5 py-1.5 rounded-xl bg-white border border-charcoal/10 text-xs font-semibold text-charcoal">
-                            Total Proyek: <strong>${db.projects.length}</strong>
-                        </span>
                     </div>
-
-                    ${editProj && canEditOrDeleteProject ? `
-                        <form onsubmit="saveEditedBookingForm(event, '${editProj.code}')" class="bg-white p-6 rounded-2xl border-2 border-champagne shadow-lg space-y-5 fade-in">
-                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-charcoal/10 pb-3">
-                                <div>
-                                    <span class="text-[10px] font-bold uppercase tracking-widest text-champagneDark">Mode Edit Form Booking &bull; ${editProj.code}</span>
-                                    <h4 class="font-serif text-2xl font-semibold text-charcoal">Edit Data Booking: ${editProj.clientName}</h4>
-                                </div>
-                                <button type="button" onclick="cancelEditBookingForm()" class="px-3.5 py-1.5 rounded-xl bg-ivory border border-charcoal/15 text-xs font-semibold text-charcoal hover:bg-charcoal hover:text-white transition-colors">
-                                    Batal Edit
-                                </button>
-                            </div>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
-                                <div>
-                                    <label class="block text-[11px] font-bold uppercase text-charcoalSoft mb-1">Nama Pasangan *</label>
-                                    <input type="text" id="edit-bk-name" required value="${editProj.clientName}" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-charcoal/15">
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-bold uppercase text-charcoalSoft mb-1">Nomor WhatsApp *</label>
-                                    <input type="tel" id="edit-bk-wa" required value="${editProj.whatsapp || ''}" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-charcoal/15">
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-bold uppercase text-charcoalSoft mb-1">Email Klien</label>
-                                    <input type="email" id="edit-bk-email" value="${editProj.email || ''}" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-charcoal/15">
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-bold uppercase text-charcoalSoft mb-1">Tanggal Pemotretan / Acara *</label>
-                                    <input type="date" id="edit-bk-date" required value="${editProj.eventDate || ''}" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-charcoal/15">
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-bold uppercase text-charcoalSoft mb-1">Paket Layanan *</label>
-                                    <select id="edit-bk-pkg" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-charcoal/15 font-semibold">
-                                        ${db.siteConfig.packages.map(pkg => `<option value="${pkg.name}" data-price="${pkg.price}" ${editProj.packageName === pkg.name ? 'selected' : ''}>${pkg.name} (${formatRupiah(pkg.price)})</option>`).join('')}
-                                        ${!db.siteConfig.packages.some(pkg => pkg.name === editProj.packageName) ? `<option value="${editProj.packageName}" selected>${editProj.packageName}</option>` : ''}
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-bold uppercase text-charcoalSoft mb-1">Kota / Lokasi Venue *</label>
-                                    <input type="text" id="edit-bk-loc" required value="${editProj.location || ''}" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-charcoal/15">
-                                </div>
-                            </div>
-
-                            ${customFields.length ? `
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-charcoal/10 text-xs">
-                                    ${customFields.map((f, i) => {
-                                        const currentVal = (editProj.customData && editProj.customData[f.label]) || '';
-                                        return `
-                                            <div>
-                                                <label class="block text-[11px] font-bold uppercase text-charcoalSoft mb-1">${f.label}</label>
-                                                ${f.type === 'select' ? `
-                                                    <select id="edit-bk-custom-${i}" data-label="${f.label}" class="edit-bk-custom-input w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-charcoal/15">
-                                                        ${(f.options || []).map(o => `<option value="${o}" ${currentVal === o ? 'selected' : ''}>${o}</option>`).join('')}
-                                                    </select>
-                                                ` : `
-                                                    <input type="text" id="edit-bk-custom-${i}" data-label="${f.label}" value="${currentVal}" class="edit-bk-custom-input w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-charcoal/15">
-                                                `}
-                                            </div>
-                                        `;
-                                    }).join('')}
-                                </div>
-                            ` : ''}
-
-                            <div class="pt-2 border-t border-charcoal/10 space-y-2 text-xs">
-                                <span class="block text-[11px] font-bold uppercase text-charcoalSoft">Add-Ons Paket:</span>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-                                    ${db.siteConfig.addons.map(a => {
-                                        const checked = Array.isArray(editProj.addons) && editProj.addons.includes(a.name);
-                                        return `
-                                            <label class="p-2.5 rounded-xl bg-ivory border border-charcoal/10 flex items-center justify-between gap-2 cursor-pointer">
-                                                <span class="flex items-center gap-2">
-                                                    <input type="checkbox" value="${a.name}" data-price="${a.price}" ${checked ? 'checked' : ''} class="edit-bk-addon-cb accent-champagne">
-                                                    <span>${a.name}</span>
-                                                </span>
-                                                <span class="font-semibold text-champagneDark text-[11px]">+${formatRupiah(a.price)}</span>
-                                            </label>
-                                        `;
-                                    }).join('')}
-                                </div>
-                            </div>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-charcoal/10 text-xs items-end">
-                                <div>
-                                    <label class="block text-[11px] font-bold uppercase text-charcoalSoft mb-1">Total Nilai Tagihan (Rp) — Otomatis/Manual</label>
-                                    <input type="number" id="edit-bk-total" value="${editProj.totalAmount || 0}" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-charcoal/15 font-mono font-bold">
-                                </div>
-                                <div class="flex flex-wrap justify-end gap-2">
-                                    <button type="button" onclick="recalcEditedBookingAmount()" class="px-4 py-2.5 rounded-xl bg-ivoryWarm border border-charcoal/15 text-charcoal font-semibold hover:border-champagne">
-                                        Hitung Ulang dari Paket &amp; Add-On
-                                    </button>
-                                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-champagne hover:bg-champagneDark text-white font-semibold uppercase tracking-wider shadow">
-                                        <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Perubahan Form
-                                    </button>
-                                </div>
-                            </div>
-                        </form>
-                    ` : ''}
 
                     <div class="space-y-5">
                         ${db.projects.length === 0 ? `
                             <div class="bg-white p-10 rounded-2xl border border-charcoal/10 text-center space-y-2">
-                                <p class="font-serif text-2xl text-charcoal">Belum Ada Data Booking Proyek</p>
-                                <p class="text-xs text-charcoalSoft">Reservasi baru dari halaman Booking publik akan otomatis muncul di sini.</p>
+                                <p class="font-serif text-2xl text-charcoal">Belum Ada Data Booking</p>
+                                <p class="text-xs text-charcoalSoft">Booking baru yang masuk dari halaman depan akan otomatis tampil di sini.</p>
                             </div>
                         ` : db.projects.map(p => {
-                            const isConfirmingDelete = deletingProjectCode === p.code;
+                            const isEditing = editingProjectCode === p.code;
+                            const isDeleting = deletingProjectCode === p.code;
+                            const customFields = cfg.customBookingFields || [];
+
                             return `
-                            <div class="bg-white p-6 rounded-2xl border ${editingProjectCode === p.code ? 'border-champagne ring-1 ring-champagne/40' : 'border-charcoal/10'} shadow-sm space-y-4">
-                                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-charcoal/10">
-                                    <div>
+                                <div class="bg-white p-6 rounded-2xl border ${isEditing ? 'border-champagne ring-2 ring-champagne/25' : 'border-charcoal/10'} shadow-sm space-y-4">
+                                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-charcoal/10">
+                                        <div>
+                                            <div class="flex flex-wrap items-center gap-2">
+                                                <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded bg-charcoal text-champagneLight">${p.code}</span>
+                                                <h4 class="font-serif text-2xl font-semibold text-charcoal">${p.clientName}</h4>
+                                                <span class="text-xs text-charcoalSoft">&bull; ${p.packageName} (${p.eventDate})</span>
+                                            </div>
+                                            <p class="text-xs text-charcoalSoft mt-1">Lokasi: ${p.location} &bull; WA: ${p.whatsapp} &bull; Kru: <strong>${p.crew.leadPhotographer}</strong> / <strong>${p.crew.editor}</strong></p>
+                                        </div>
                                         <div class="flex flex-wrap items-center gap-2">
-                                            <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded bg-charcoal text-champagneLight">${p.code}</span>
-                                            <h4 class="font-serif text-2xl font-semibold text-charcoal">${p.clientName}</h4>
-                                            <span class="text-xs text-charcoalSoft">&bull; ${p.packageName} (${p.eventDate})</span>
-                                        </div>
-                                        <p class="text-xs text-charcoalSoft mt-1">
-                                            Lokasi: ${p.location} &bull; WA: ${p.whatsapp} ${p.email ? `&bull; Email: ${p.email}` : ''} &bull; Kru: <strong>${p.crew.leadPhotographer}</strong> / <strong>${p.crew.editor}</strong>
-                                        </p>
-                                        ${p.addons && p.addons.length ? `<p class="text-[11px] text-champagneDark mt-0.5">Add-ons: ${p.addons.join(', ')}</p>` : ''}
-                                    </div>
-                                    <div class="flex flex-wrap items-center gap-2">
-                                        <a href="${buildGoogleCalendarLink(p)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-ivory border border-charcoal/15 text-xs font-semibold text-charcoal hover:border-champagne">
-                                            <i class="fa-regular fa-calendar text-champagne mr-1"></i> Google Calendar
-                                        </a>
-                                        <button type="button" onclick="quickClientLogin('${p.code}')" class="px-3 py-1.5 rounded-xl bg-champagneLight text-champagneDark text-xs font-semibold">
-                                            Lihat Tampilan Klien
-                                        </button>
-                                        ${canEditOrDeleteProject ? `
-                                            <button type="button" onclick="startEditBookingForm('${p.code}')" class="px-3 py-1.5 rounded-xl bg-charcoal hover:bg-champagneDark text-white text-xs font-semibold transition-colors">
-                                                <i class="fa-solid fa-pen-to-square mr-1"></i> Edit Form
+                                            <a href="${buildGoogleCalendarLink(p)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-ivory border border-charcoal/15 text-xs font-semibold text-charcoal hover:border-champagne">
+                                                <i class="fa-regular fa-calendar text-champagne mr-1"></i> Google Calendar
+                                            </a>
+                                            <button type="button" onclick="quickClientLogin('${p.code}')" class="px-3 py-1.5 rounded-xl bg-champagneLight text-champagneDark text-xs font-semibold">
+                                                Lihat Tampilan Klien
                                             </button>
-                                            <button type="button" onclick="promptDeleteBooking('${p.code}')" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-600 text-red-700 hover:text-white border border-red-200 text-xs font-semibold transition-colors">
-                                                <i class="fa-solid fa-trash-can mr-1"></i> Hapus
-                                            </button>
-                                        ` : ''}
-                                    </div>
-                                </div>
-
-                                ${isConfirmingDelete && canEditOrDeleteProject ? `
-                                    <div class="p-4 rounded-xl bg-red-50 border border-red-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs fade-in">
-                                        <div class="text-red-900">
-                                            <strong class="block"><i class="fa-solid fa-triangle-exclamation mr-1.5"></i>Konfirmasi Penghapusan Data Booking (${p.code})</strong>
-                                            <span>Yakin ingin menghapus booking milik <strong>${p.clientName}</strong>? Data proyek, jadwal kru, dan tautan Drive proyek ini akan dihapus permanen.</span>
-                                        </div>
-                                        <div class="flex items-center gap-2 shrink-0">
-                                            <button type="button" onclick="cancelDeleteBooking()" class="px-3.5 py-2 rounded-xl bg-white border border-charcoal/20 text-charcoal font-semibold">
-                                                Batal
-                                            </button>
-                                            <button type="button" onclick="confirmDeleteBooking('${p.code}')" class="px-4 py-2 rounded-xl bg-red-700 hover:bg-red-800 text-white font-semibold shadow">
-                                                Ya, Hapus Permanen
-                                            </button>
+                                            ${canEditOrDelete ? `
+                                                <button type="button" onclick="${isEditing ? 'closeEditProjectForm()' : `openEditProjectForm('${p.code}')`}" class="px-3 py-1.5 rounded-xl bg-charcoal hover:bg-champagne text-white text-xs font-semibold transition-colors">
+                                                    <i class="fa-solid fa-pen-to-square mr-1"></i> ${isEditing ? 'Tutup Edit' : 'Edit Form'}
+                                                </button>
+                                                <button type="button" onclick="requestDeleteProject('${p.code}')" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-600 text-red-700 hover:text-white border border-red-200 text-xs font-semibold transition-colors">
+                                                    <i class="fa-solid fa-trash mr-1"></i> Hapus
+                                                </button>
+                                            ` : ''}
                                         </div>
                                     </div>
-                                ` : ''}
 
-                                ${renderStatusButtonsGroup(p)}
+                                    ${isDeleting ? `
+                                        <div class="p-4 rounded-xl bg-red-50 border border-red-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                                            <div class="text-red-900">
+                                                <strong><i class="fa-solid fa-triangle-exclamation mr-1"></i>Konfirmasi Hapus Booking:</strong>
+                                                Apakah Anda yakin ingin menghapus data booking <strong>${p.clientName} (${p.code})</strong> secara permanen?
+                                            </div>
+                                            <div class="flex items-center gap-2 shrink-0">
+                                                <button type="button" onclick="cancelDeleteProject()" class="px-3.5 py-2 rounded-lg bg-white border border-charcoal/20 text-charcoal font-semibold">
+                                                    Batal
+                                                </button>
+                                                <button type="button" onclick="confirmDeleteProject('${p.code}')" class="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white font-semibold">
+                                                    Ya, Hapus Booking
+                                                </button>
+                                            </div>
+                                        </div>
+                                    ` : ''}
 
-                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                                    <div>
-                                        <label class="block text-[11px] font-bold uppercase text-charcoalSoft mb-1">Tahapan Proses Foto (1 - 6)</label>
-                                        <select id="proj-stage-${p.code}" class="w-full px-3 py-2.5 rounded-xl bg-ivory border border-charcoal/15 font-semibold">
-                                            ${PROCESS_STAGES.map(st => `<option value="${st.step}" ${p.stage === st.step ? 'selected' : ''}>Tahap ${st.step}: ${st.title}</option>`).join('')}
-                                        </select>
-                                    </div>
-                                    <div>
-                                        <label class="block text-[11px] font-bold uppercase text-charcoalSoft mb-1">Kuota Pilihan Foto Klien</label>
-                                        <input type="number" id="proj-quota-${p.code}" value="${p.photoSelection?.quota || 100}" class="w-full px-3 py-2.5 rounded-xl bg-ivory border border-charcoal/15 font-mono">
-                                    </div>
-                                </div>
+                                    ${isEditing ? `
+                                        <form onsubmit="saveEditedProjectForm(event, '${p.code}')" class="p-5 rounded-2xl bg-champagneLight/35 border border-champagne/40 space-y-4 text-xs">
+                                            <div class="flex items-center justify-between border-b border-charcoal/10 pb-2">
+                                                <strong class="uppercase tracking-wider text-champagneDark"><i class="fa-solid fa-pen-to-square mr-1.5"></i>Edit Detail Form Booking (${p.code})</strong>
+                                                <button type="button" onclick="closeEditProjectForm()" class="text-charcoalSoft hover:text-charcoal font-semibold">Batal</button>
+                                            </div>
 
-                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-                                    <div>
-                                        <label class="block text-[11px] font-bold uppercase text-charcoalSoft mb-1"><i class="fa-brands fa-google-drive text-champagne mr-1"></i>Link Drive Preview / RAW</label>
-                                        <input type="url" id="proj-drive-raw-${p.code}" value="${p.driveLinks.rawPreview || ''}" placeholder="https://drive.google.com/..." class="w-full px-3 py-2 rounded-xl bg-ivory border border-charcoal/15">
-                                    </div>
-                                    <div>
-                                        <label class="block text-[11px] font-bold uppercase text-charcoalSoft mb-1"><i class="fa-solid fa-images text-emerald-700 mr-1"></i>Link Drive Final Edited</label>
-                                        <input type="url" id="proj-drive-final-${p.code}" value="${p.driveLinks.finalEdited || ''}" placeholder="https://drive.google.com/..." class="w-full px-3 py-2 rounded-xl bg-ivory border border-charcoal/15">
-                                    </div>
-                                    <div>
-                                        <label class="block text-[11px] font-bold uppercase text-charcoalSoft mb-1"><i class="fa-solid fa-film text-charcoal mr-1"></i>Link Drive Video / Teaser</label>
-                                        <input type="url" id="proj-drive-video-${p.code}" value="${p.driveLinks.videoTeaser || ''}" placeholder="https://drive.google.com/..." class="w-full px-3 py-2 rounded-xl bg-ivory border border-charcoal/15">
-                                    </div>
-                                </div>
+                                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                                                <div>
+                                                    <label class="block text-[10px] font-bold uppercase text-charcoalSoft mb-1">Nama Pasangan *</label>
+                                                    <input type="text" id="edit-proj-name-${p.code}" required value="${p.clientName}" class="w-full px-3 py-2 rounded-xl bg-white border border-charcoal/15">
+                                                </div>
+                                                <div>
+                                                    <label class="block text-[10px] font-bold uppercase text-charcoalSoft mb-1">Nomor WhatsApp *</label>
+                                                    <input type="tel" id="edit-proj-wa-${p.code}" required value="${p.whatsapp}" class="w-full px-3 py-2 rounded-xl bg-white border border-charcoal/15">
+                                                </div>
+                                                <div>
+                                                    <label class="block text-[10px] font-bold uppercase text-charcoalSoft mb-1">Email Klien</label>
+                                                    <input type="email" id="edit-proj-email-${p.code}" value="${p.email || ''}" class="w-full px-3 py-2 rounded-xl bg-white border border-charcoal/15">
+                                                </div>
+                                                <div>
+                                                    <label class="block text-[10px] font-bold uppercase text-charcoalSoft mb-1">Tanggal Pemotretan *</label>
+                                                    <input type="date" id="edit-proj-date-${p.code}" required value="${p.eventDate}" class="w-full px-3 py-2 rounded-xl bg-white border border-charcoal/15">
+                                                </div>
+                                                <div>
+                                                    <label class="block text-[10px] font-bold uppercase text-charcoalSoft mb-1">Paket Layanan</label>
+                                                    <select id="edit-proj-pkg-${p.code}" onchange="recalculateEditedProjectTotal('${p.code}')" class="w-full px-3 py-2 rounded-xl bg-white border border-charcoal/15 font-semibold">
+                                                        ${cfg.packages.map(pkg => `<option value="${pkg.name}" data-price="${pkg.price}" ${p.packageName === pkg.name ? 'selected' : ''}>${pkg.name} (${formatRupiah(pkg.price)})</option>`).join('')}
+                                                    </select>
+                                                </div>
+                                                <div>
+                                                    <label class="block text-[10px] font-bold uppercase text-charcoalSoft mb-1">Kota / Lokasi Venue *</label>
+                                                    <input type="text" id="edit-proj-loc-${p.code}" required value="${p.location}" class="w-full px-3 py-2 rounded-xl bg-white border border-charcoal/15">
+                                                </div>
+                                            </div>
 
-                                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
-                                    <div class="lg:col-span-6">
-                                        <label class="block text-[11px] font-bold uppercase text-charcoalSoft mb-1">Catatan Studio untuk Klien (Tampil di Portal Lacak)</label>
-                                        <input type="text" id="proj-note-${p.code}" value="${p.studioNote || ''}" class="w-full px-3 py-2.5 rounded-xl bg-ivory border border-charcoal/15 text-xs">
+                                            ${customFields.length ? `
+                                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                                                    ${customFields.map((f, idx) => {
+                                                        const curVal = (p.customData && p.customData[f.label]) || '';
+                                                        return `
+                                                            <div>
+                                                                <label class="block text-[10px] font-bold uppercase text-charcoalSoft mb-1">${f.label}</label>
+                                                                <input type="text" data-label="${f.label}" value="${curVal}" class="edit-proj-custom-${p.code} w-full px-3 py-2 rounded-xl bg-white border border-charcoal/15">
+                                                            </div>
+                                                        `;
+                                                    }).join('')}
+                                                </div>
+                                            ` : ''}
+
+                                            <div class="space-y-1.5">
+                                                <span class="block text-[10px] font-bold uppercase text-charcoalSoft">Add-Ons Layanan:</span>
+                                                <div class="flex flex-wrap gap-2">
+                                                    ${cfg.addons.map(a => {
+                                                        const checked = Array.isArray(p.addons) && p.addons.includes(a.name);
+                                                        return `
+                                                            <label class="px-3 py-1.5 rounded-lg bg-white border border-charcoal/15 flex items-center gap-2 cursor-pointer">
+                                                                <input type="checkbox" value="${a.name}" data-price="${a.price}" ${checked ? 'checked' : ''} onchange="recalculateEditedProjectTotal('${p.code}')" class="edit-proj-addon-${p.code}">
+                                                                <span>${a.name} (+${formatRupiah(a.price)})</span>
+                                                            </label>
+                                                        `;
+                                                    }).join('')}
+                                                </div>
+                                            </div>
+
+                                            <div class="flex flex-wrap items-end justify-between gap-3 pt-2 border-t border-charcoal/10">
+                                                <div>
+                                                    <label class="block text-[10px] font-bold uppercase text-charcoalSoft mb-1">Total Nilai Kontrak (Rp)</label>
+                                                    <input type="number" id="edit-proj-total-${p.code}" value="${p.totalAmount}" class="px-3 py-2 rounded-xl bg-white border border-charcoal/15 font-mono font-bold">
+                                                </div>
+                                                <div class="flex gap-2">
+                                                    <button type="button" onclick="closeEditProjectForm()" class="px-4 py-2.5 rounded-xl bg-white border border-charcoal/20 text-charcoal font-semibold">
+                                                        Batal
+                                                    </button>
+                                                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-champagne hover:bg-champagneDark text-white font-semibold uppercase tracking-wider shadow">
+                                                        Simpan Perubahan Form
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </form>
+                                    ` : ''}
+
+                                    ${renderStatusButtonsGroup(p)}
+
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                                        <div>
+                                            <label class="block text-[11px] font-bold uppercase text-charcoalSoft mb-1">Tahapan Proses Foto (1 - 6)</label>
+                                            <select id="proj-stage-${p.code}" class="w-full px-3 py-2.5 rounded-xl bg-ivory border border-charcoal/15 font-semibold">
+                                                ${PROCESS_STAGES.map(st => `<option value="${st.step}" ${p.stage === st.step ? 'selected' : ''}>Tahap ${st.step}: ${st.title}</option>`).join('')}
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="block text-[11px] font-bold uppercase text-charcoalSoft mb-1">Kuota Pilihan Foto Klien</label>
+                                            <input type="number" id="proj-quota-${p.code}" value="${p.photoSelection?.quota || 100}" class="w-full px-3 py-2.5 rounded-xl bg-ivory border border-charcoal/15 font-mono">
+                                        </div>
                                     </div>
-                                    <div class="lg:col-span-4 p-3 rounded-xl bg-ivory border border-charcoal/10 text-xs">
-                                        <div class="flex items-center justify-between mb-1">
-                                            <span class="font-bold text-charcoal">Kode File Pilihan Klien:</span>
-                                            <button type="button" onclick="copyClientSelectedFilenames('${p.code}')" class="text-[11px] font-semibold text-champagneDark hover:underline">
-                                                <i class="fa-regular fa-copy mr-1"></i>Copy File
+
+                                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                                        <div>
+                                            <label class="block text-[11px] font-bold uppercase text-charcoalSoft mb-1"><i class="fa-brands fa-google-drive text-champagne mr-1"></i>Link Drive Preview / RAW</label>
+                                            <input type="url" id="proj-drive-raw-${p.code}" value="${p.driveLinks.rawPreview || ''}" placeholder="https://drive.google.com/..." class="w-full px-3 py-2 rounded-xl bg-ivory border border-charcoal/15">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[11px] font-bold uppercase text-charcoalSoft mb-1"><i class="fa-solid fa-images text-emerald-700 mr-1"></i>Link Drive Final Edited</label>
+                                            <input type="url" id="proj-drive-final-${p.code}" value="${p.driveLinks.finalEdited || ''}" placeholder="https://drive.google.com/..." class="w-full px-3 py-2 rounded-xl bg-ivory border border-charcoal/15">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[11px] font-bold uppercase text-charcoalSoft mb-1"><i class="fa-solid fa-film text-charcoal mr-1"></i>Link Drive Video / Teaser</label>
+                                            <input type="url" id="proj-drive-video-${p.code}" value="${p.driveLinks.videoTeaser || ''}" placeholder="https://drive.google.com/..." class="w-full px-3 py-2 rounded-xl bg-ivory border border-charcoal/15">
+                                        </div>
+                                    </div>
+
+                                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+                                        <div class="lg:col-span-6">
+                                            <label class="block text-[11px] font-bold uppercase text-charcoalSoft mb-1">Catatan Studio untuk Klien (Tampil di Portal Lacak)</label>
+                                            <input type="text" id="proj-note-${p.code}" value="${p.studioNote || ''}" class="w-full px-3 py-2.5 rounded-xl bg-ivory border border-charcoal/15 text-xs">
+                                        </div>
+                                        <div class="lg:col-span-4 p-3 rounded-xl bg-ivory border border-charcoal/10 text-xs">
+                                            <div class="flex items-center justify-between mb-1">
+                                                <span class="font-bold text-charcoal">Kode File Pilihan Klien:</span>
+                                                <button type="button" onclick="copyClientSelectedFilenames('${p.code}')" class="text-[11px] font-semibold text-champagneDark hover:underline">
+                                                    <i class="fa-regular fa-copy mr-1"></i>Copy File
+                                                </button>
+                                            </div>
+                                            <p class="font-mono text-[11px] text-charcoalSoft truncate">${p.photoSelection?.selectedFilenamesText || 'Belum ada file dipilih klien'}</p>
+                                        </div>
+                                        <div class="lg:col-span-2">
+                                            <button type="button" onclick="saveProjectDriveAndStage('${p.code}')" class="w-full py-2.5 px-4 rounded-xl bg-champagne hover:bg-champagneDark text-white text-xs font-semibold uppercase tracking-wider shadow">
+                                                Simpan Update
                                             </button>
                                         </div>
-                                        <p class="font-mono text-[11px] text-charcoalSoft truncate">${p.photoSelection?.selectedFilenamesText || 'Belum ada file dipilih klien'}</p>
-                                    </div>
-                                    <div class="lg:col-span-2">
-                                        <button type="button" onclick="saveProjectDriveAndStage('${p.code}')" class="w-full py-2.5 px-4 rounded-xl bg-champagne hover:bg-champagneDark text-white text-xs font-semibold uppercase tracking-wider shadow">
-                                            Simpan Update
-                                        </button>
                                     </div>
                                 </div>
-                            </div>
-                        `;
+                            `;
                         }).join('')}
                     </div>
                 </div>
             `;
         }
 
-        function startEditBookingForm(code) {
-            if (!activeStaffUser || (activeStaffUser.role !== 'superadmin' && activeStaffUser.role !== 'admin')) {
-                showToast('Hanya Super Admin dan Admin yang dapat mengedit form booking.', 'error');
-                return;
-            }
-            editingProjectCode = code;
-            deletingProjectCode = null;
-            renderAdminPortal();
-            document.getElementById('admin-module-content')?.scrollIntoView({ behavior: 'smooth' });
-        }
-
-        function cancelEditBookingForm() {
-            editingProjectCode = null;
-            renderAdminPortal();
-        }
-
-        function recalcEditedBookingAmount() {
-            const pkgSel = document.getElementById('edit-bk-pkg');
-            const totalInput = document.getElementById('edit-bk-total');
-            if (!pkgSel || !totalInput) return;
-            const pkgPrice = Number(pkgSel.options[pkgSel.selectedIndex]?.dataset.price || 0);
-            let addonPrice = 0;
-            document.querySelectorAll('.edit-bk-addon-cb:checked').forEach(cb => {
-                addonPrice += Number(cb.dataset.price || 0);
-            });
-            totalInput.value = pkgPrice + addonPrice;
-            showToast('Total tagihan dihitung ulang dari paket & add-ons.');
-        }
-
-        function saveEditedBookingForm(e, code) {
-            e.preventDefault();
-            if (!activeStaffUser || (activeStaffUser.role !== 'superadmin' && activeStaffUser.role !== 'admin')) {
-                showToast('Akses ditolak.', 'error');
-                return;
-            }
+        function saveProjectDriveAndStage(code) {
             const proj = db.projects.find(p => p.code === code);
             if (!proj) return;
+            const stageVal = Number(document.getElementById(`proj-stage-${code}`)?.value);
+            if (stageVal >= 1 && stageVal <= 6) proj.stage = stageVal;
 
-            proj.clientName = (document.getElementById('edit-bk-name')?.value || '').trim() || proj.clientName;
-            proj.whatsapp = (document.getElementById('edit-bk-wa')?.value || '').trim();
-            proj.email = (document.getElementById('edit-bk-email')?.value || '').trim();
-            proj.eventDate = (document.getElementById('edit-bk-date')?.value || '').trim() || proj.eventDate;
-            proj.packageName = document.getElementById('edit-bk-pkg')?.value || proj.packageName;
-            proj.location = (document.getElementById('edit-bk-loc')?.value || '').trim() || proj.location;
-
-            const updatedAddons = [];
-            document.querySelectorAll('.edit-bk-addon-cb:checked').forEach(cb => {
-                updatedAddons.push(cb.value);
-            });
-            proj.addons = updatedAddons;
-
-            const updatedCustom = {};
-            document.querySelectorAll('.edit-bk-custom-input').forEach(inp => {
-                if (inp.value.trim()) updatedCustom[inp.dataset.label] = inp.value.trim();
-            });
-            proj.customData = updatedCustom;
-
-            const rawTotal = Number(document.getElementById('edit-bk-total')?.value);
-            if (Number.isFinite(rawTotal) && rawTotal >= 0) {
-                proj.totalAmount = rawTotal;
+            const quotaInput = document.getElementById(`proj-quota-${code}`)?.value;
+            if (quotaInput !== undefined && quotaInput !== '') {
+                proj.photoSelection.quota = Math.max(1, Number(quotaInput) || 100);
             }
+            proj.driveLinks.rawPreview = (document.getElementById(`proj-drive-raw-${code}`)?.value || '').trim();
+            proj.driveLinks.finalEdited = (document.getElementById(`proj-drive-final-${code}`)?.value || '').trim();
+            proj.driveLinks.videoTeaser = (document.getElementById(`proj-drive-video-${code}`)?.value || '').trim();
+            proj.studioNote = (document.getElementById(`proj-note-${code}`)?.value || '').trim();
 
-            editingProjectCode = null;
-            saveDatabase(`${activeStaffUser.name} (${activeStaffUser.roleLabel})`, `Mengedit data form booking proyek ${proj.code} (${proj.clientName}).`);
-            applySiteThemeAndHeader();
-            showToast(`Data form booking ${proj.clientName} (${proj.code}) berhasil diperbarui!`);
-            renderAdminPortal();
-        }
-
-        function promptDeleteBooking(code) {
-            if (!activeStaffUser || (activeStaffUser.role !== 'superadmin' && activeStaffUser.role !== 'admin')) {
-                showToast('Hanya Super Admin dan Admin yang dapat menghapus booking.', 'error');
-                return;
-            }
-            deletingProjectCode = code;
-            renderAdminPortal();
-        }
-
-        function cancelDeleteBooking() {
-            deletingProjectCode = null;
-            renderAdminPortal();
-        }
-
-        function confirmDeleteBooking(code) {
-            if (!activeStaffUser || (activeStaffUser.role !== 'superadmin' && activeStaffUser.role !== 'admin')) {
-                showToast('Akses ditolak.', 'error');
-                return;
-            }
-            const idx = db.projects.findIndex(p => p.code === code);
-            if (idx === -1) return;
-            const removed = db.projects[idx];
-            db.projects.splice(idx, 1);
-
-            if (editingProjectCode === code) editingProjectCode = null;
-            if (deletingProjectCode === code) deletingProjectCode = null;
-            if (activeClientCode === code && db.projects.length > 0) {
-                activeClientCode = db.projects[0].code;
-            }
-
-            saveDatabase(`${activeStaffUser.name} (${activeStaffUser.roleLabel})`, `Menghapus data booking proyek ${removed.code} (${removed.clientName}).`);
-            applySiteThemeAndHeader();
-            showToast(`Data booking ${removed.clientName} (${removed.code}) telah dihapus.`);
+            saveDatabase(`${activeStaffUser.name} (${activeStaffUser.roleLabel})`, `Memperbarui progres tahap ${proj.stage} & link Google Drive untuk ${proj.code}.`);
+            showToast(`Progres & Google Drive untuk ${proj.clientName} berhasil disimpan!`);
             renderAdminPortal();
         }
 
@@ -3349,15 +3207,10 @@
                 showToast('Klien belum menuliskan nama file pilihan.', 'error');
                 return;
             }
-            const ta = document.createElement('textarea');
-            ta.value = txt;
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            document.body.removeChild(ta);
-            showToast('Daftar nama file berhasil disalin untuk Lightroom/Finder!');
+            copyTextToClipboard(txt, 'Daftar nama file berhasil disalin untuk Lightroom/Finder!');
         }
 
+        // --- MODULE: CREW DIVISIONS, JOB DESK & SOP ---
         function setCrewDivisionFilter(division) {
             activeCrewDivisionFilter = division;
             renderAdminPortal();
@@ -3409,6 +3262,10 @@
                     target.jobDesk = jobDesk;
                     target.sop = sop;
                     if (pin && /^[0-9]{4}$/.test(pin) && activeStaffUser.role === 'superadmin') {
+                        if (db.staff.some(s => s.id !== editingCrewId && s.pin === pin)) {
+                            showToast('PIN sudah dipakai kru lain.', 'error');
+                            return;
+                        }
                         target.pin = pin;
                     }
                     saveDatabase(`${activeStaffUser.name} (${activeStaffUser.roleLabel})`, `Memperbarui biodata, job desk & SOP kru: ${name} (${division}).`);
@@ -3584,62 +3441,63 @@
                                 ${editTarget ? 'Simpan Perubahan Biodata Kru' : '+ Simpan Anggota Tim / Kru Baru'}
                             </button>
                         </form>
+
+                        <div class="bg-white p-6 rounded-2xl border border-charcoal/10 shadow-sm space-y-5">
+                            <div>
+                                <h3 class="font-serif text-2xl font-semibold text-charcoal">Penugasan Tim Foto, Video &amp; Editor Per Proyek</h3>
+                                <p class="text-xs text-charcoalSoft">Tetapkan personil dari masing-masing divisi agar otomatis muncul di Portal Jadwal Kru mereka.</p>
+                            </div>
+
+                            <div class="space-y-4">
+                                ${db.projects.map(p => `
+                                    <div class="p-5 rounded-2xl bg-ivory border border-charcoal/10 space-y-4">
+                                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+                                            <div class="lg:col-span-3">
+                                                <span class="font-mono text-xs font-bold text-champagneDark">${p.code}</span>
+                                                <h4 class="font-serif text-xl font-semibold text-charcoal">${p.clientName}</h4>
+                                                <p class="text-xs text-charcoalSoft">${p.eventDate} &bull; ${p.location}</p>
+                                            </div>
+                                            <div class="lg:col-span-2">
+                                                <label class="block text-[10px] font-bold uppercase text-charcoalSoft mb-1">Tim Foto (Lead)</label>
+                                                <select id="crew-lead-${p.code}" class="w-full px-3 py-2 rounded-xl bg-white border border-charcoal/15 text-xs">
+                                                    <option value="Belum Ditugaskan">Belum Ditugaskan</option>
+                                                    ${(photoCrew.length ? photoCrew : allCrew).map(st => `<option value="${st.name}" ${p.crew.leadPhotographer === st.name ? 'selected' : ''}>${st.name}</option>`).join('')}
+                                                </select>
+                                            </div>
+                                            <div class="lg:col-span-2">
+                                                <label class="block text-[10px] font-bold uppercase text-charcoalSoft mb-1">Tim Video / Drone</label>
+                                                <select id="crew-sec-${p.code}" class="w-full px-3 py-2 rounded-xl bg-white border border-charcoal/15 text-xs">
+                                                    <option value="Belum Ditugaskan">Belum Ditugaskan</option>
+                                                    ${(videoCrew.length ? videoCrew : allCrew).map(st => `<option value="${st.name}" ${p.crew.secondPhotographer === st.name ? 'selected' : ''}>${st.name}</option>`).join('')}
+                                                </select>
+                                            </div>
+                                            <div class="lg:col-span-2">
+                                                <label class="block text-[10px] font-bold uppercase text-charcoalSoft mb-1">Editor &amp; Colorist</label>
+                                                <select id="crew-ed-${p.code}" class="w-full px-3 py-2 rounded-xl bg-white border border-charcoal/15 text-xs">
+                                                    <option value="Belum Ditugaskan">Belum Ditugaskan</option>
+                                                    ${(editorCrew.length ? editorCrew : allCrew).map(st => `<option value="${st.name}" ${p.crew.editor === st.name ? 'selected' : ''}>${st.name}</option>`).join('')}
+                                                </select>
+                                            </div>
+                                            <div class="lg:col-span-3 flex gap-2">
+                                                <input type="text" id="crew-status-${p.code}" value="${p.crew.taskStatus}" class="w-full px-3 py-2 rounded-xl bg-white border border-charcoal/15 text-xs" placeholder="Catatan progres kru...">
+                                                <button type="button" onclick="saveCrewAssignment('${p.code}')" class="px-4 py-2 rounded-xl bg-charcoal hover:bg-champagne text-white text-xs font-semibold whitespace-nowrap">
+                                                    Simpan
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="bg-white rounded-xl">
+                                            ${renderStatusButtonsGroup(p)}
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
                     ` : ''}
-
-                    <div class="bg-white p-6 rounded-2xl border border-charcoal/10 shadow-sm space-y-5">
-                        <div>
-                            <h3 class="font-serif text-2xl font-semibold text-charcoal">Penugasan Tim Foto, Video &amp; Editor Per Proyek</h3>
-                            <p class="text-xs text-charcoalSoft">Tetapkan personil dari masing-masing divisi dan perbarui status seleksi/editing untuk setiap jadwal klien.</p>
-                        </div>
-
-                        <div class="space-y-4">
-                            ${db.projects.map(p => `
-                                <div class="p-5 rounded-2xl bg-ivory border border-charcoal/10 space-y-4">
-                                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
-                                        <div class="lg:col-span-3">
-                                            <span class="font-mono text-xs font-bold text-champagneDark">${p.code}</span>
-                                            <h4 class="font-serif text-xl font-semibold text-charcoal">${p.clientName}</h4>
-                                            <p class="text-xs text-charcoalSoft">${p.eventDate} &bull; ${p.location}</p>
-                                        </div>
-                                        <div class="lg:col-span-2">
-                                            <label class="block text-[10px] font-bold uppercase text-charcoalSoft mb-1">Tim Foto (Lead)</label>
-                                            <select id="crew-lead-${p.code}" class="w-full px-3 py-2 rounded-xl bg-white border border-charcoal/15 text-xs">
-                                                <option value="Belum Ditugaskan">Belum Ditugaskan</option>
-                                                ${(photoCrew.length ? photoCrew : allCrew).map(st => `<option value="${st.name}" ${p.crew.leadPhotographer === st.name ? 'selected' : ''}>${st.name}</option>`).join('')}
-                                            </select>
-                                        </div>
-                                        <div class="lg:col-span-2">
-                                            <label class="block text-[10px] font-bold uppercase text-charcoalSoft mb-1">Tim Video / Drone</label>
-                                            <select id="crew-sec-${p.code}" class="w-full px-3 py-2 rounded-xl bg-white border border-charcoal/15 text-xs">
-                                                <option value="Belum Ditugaskan">Belum Ditugaskan</option>
-                                                ${(videoCrew.length ? videoCrew : allCrew).map(st => `<option value="${st.name}" ${p.crew.secondPhotographer === st.name ? 'selected' : ''}>${st.name}</option>`).join('')}
-                                            </select>
-                                        </div>
-                                        <div class="lg:col-span-2">
-                                            <label class="block text-[10px] font-bold uppercase text-charcoalSoft mb-1">Editor &amp; Colorist</label>
-                                            <select id="crew-ed-${p.code}" class="w-full px-3 py-2 rounded-xl bg-white border border-charcoal/15 text-xs">
-                                                <option value="Belum Ditugaskan">Belum Ditugaskan</option>
-                                                ${(editorCrew.length ? editorCrew : allCrew).map(st => `<option value="${st.name}" ${p.crew.editor === st.name ? 'selected' : ''}>${st.name}</option>`).join('')}
-                                            </select>
-                                        </div>
-                                        <div class="lg:col-span-3 flex gap-2">
-                                            <input type="text" id="crew-status-${p.code}" value="${p.crew.taskStatus}" class="w-full px-3 py-2 rounded-xl bg-white border border-charcoal/15 text-xs" placeholder="Catatan progres kru...">
-                                            <button type="button" onclick="saveCrewAssignment('${p.code}')" class="px-4 py-2 rounded-xl bg-charcoal hover:bg-champagne text-white text-xs font-semibold whitespace-nowrap">
-                                                Simpan
-                                            </button>
-                                        </div>
-                                    </div>
-                                    <div class="bg-white rounded-xl">
-                                        ${renderStatusButtonsGroup(p)}
-                                    </div>
-                                </div>
-                            `).join('')}
-                        </div>
-                    </div>
                 </div>
             `;
         }
 
+        // --- MODULE: FINANCE, INVOICE & TRANSFER PROOF VERIFICATION ---
         function renderModuleFinance(container) {
             const totalRevenue = db.projects.reduce((acc, p) => acc + Number(p.totalAmount || 0), 0);
             const totalPaid = db.projects.reduce((acc, p) => acc + Number(p.paidAmount || 0), 0);
@@ -3665,6 +3523,7 @@
                     <div class="space-y-4">
                         ${db.projects.map(p => {
                             const projExp = (p.expenses || []).reduce((s, e) => s + Number(e.amount || 0), 0);
+                            const proof = p.transferProof;
                             return `
                                 <div class="bg-white p-6 rounded-2xl border border-charcoal/10 shadow-sm space-y-4">
                                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-charcoal/10 pb-3">
@@ -3676,6 +3535,23 @@
                                             <i class="fa-solid fa-file-invoice mr-1.5"></i> Cetak Invoice Digital
                                         </button>
                                     </div>
+
+                                    ${proof && proof.imageDataUrl ? `
+                                        <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
+                                            <div class="flex items-center gap-3.5">
+                                                <img src="${proof.imageDataUrl}" alt="Bukti Transfer ${p.clientName}" onclick="openLightbox('${proof.imageDataUrl}', 'Bukti Transfer — ${p.clientName.replace(/'/g, "\\'")}', '${p.code}', 'Pengirim: ${(proof.senderName || '-').replace(/'/g, "\\'")}')" class="w-16 h-16 object-cover rounded-lg border border-emerald-300 cursor-pointer hover:opacity-90 shrink-0">
+                                                <div class="space-y-0.5">
+                                                    <span class="px-2 py-0.5 rounded bg-emerald-700 text-white text-[10px] font-bold uppercase">Bukti Transfer Terlampir</span>
+                                                    <p class="font-semibold text-charcoal mt-1">Pengirim: ${proof.senderName || '-'} &bull; Nominal Form: ${formatRupiah(proof.nominal || 0)}</p>
+                                                    <p class="text-[11px] text-charcoalSoft">Diunggah: ${proof.uploadedAt || '-'} (Klik foto untuk memperbesar)</p>
+                                                </div>
+                                            </div>
+                                            <button type="button" onclick="openLightbox('${proof.imageDataUrl}', 'Bukti Transfer — ${p.clientName.replace(/'/g, "\\'")}', '${p.code}', 'Pengirim: ${(proof.senderName || '-').replace(/'/g, "\\'")}')" class="px-3.5 py-2 rounded-xl bg-white border border-emerald-300 text-emerald-900 font-semibold whitespace-nowrap">
+                                                <i class="fa-solid fa-magnifying-glass-plus mr-1"></i> Perbesar Bukti
+                                            </button>
+                                        </div>
+                                    ` : ''}
+
                                     ${renderStatusButtonsGroup(p)}
                                     <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs items-end">
                                         <div>
@@ -3695,20 +3571,6 @@
                                         </button>
                                     </div>
                                     <p class="text-[11px] text-charcoalSoft">Biaya Operasional Tercatat: <strong>${formatRupiah(projExp)}</strong></p>
-                                    ${p.transferProof && p.transferProof.image ? `
-                                        <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 flex flex-wrap items-center justify-between gap-3 text-xs">
-                                            <div class="flex items-center gap-3">
-                                                <img src="${p.transferProof.image}" alt="Bukti Transfer ${p.clientName}" onclick="openLightbox('${p.transferProof.image}', 'Bukti Transfer - ${p.clientName.replace(/'/g, "\\'")}', '${p.code}', '${p.transferProof.fileName || 'Bukti DP'}')" class="w-14 h-14 object-cover rounded-lg border border-emerald-300 cursor-pointer">
-                                                <div>
-                                                    <span class="font-bold text-emerald-900 block"><i class="fa-solid fa-receipt mr-1"></i>Bukti Transfer Diunggah Klien</span>
-                                                    <span class="text-[11px] text-emerald-800">${p.transferProof.fileName || 'bukti_transfer.jpg'} &bull; Diunggah: ${p.transferProof.uploadedAt || '-'}</span>
-                                                </div>
-                                            </div>
-                                            <button type="button" onclick="openLightbox('${p.transferProof.image}', 'Bukti Transfer - ${p.clientName.replace(/'/g, "\\'")}', '${p.code}', '${p.transferProof.fileName || 'Bukti DP'}')" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-semibold">
-                                                Perbesar Bukti
-                                            </button>
-                                        </div>
-                                    ` : ''}
                                 </div>
                             `;
                         }).join('')}
@@ -3720,10 +3582,14 @@
         function saveFinanceUpdate(code) {
             const proj = db.projects.find(p => p.code === code);
             if (!proj) return;
-            const rawPaid = Number(document.getElementById(`fin-paid-${code}`)?.value);
-            const rawStatus = (document.getElementById(`fin-status-${code}`)?.value || '').trim();
-            proj.paidAmount = Number.isFinite(rawPaid) && rawPaid >= 0 ? rawPaid : 0;
-            proj.paymentStatus = rawStatus || proj.paymentStatus || 'Menunggu Verifikasi DP';
+            const paidInput = document.getElementById(`fin-paid-${code}`)?.value;
+            if (paidInput !== undefined && paidInput !== '') {
+                proj.paidAmount = Math.max(0, Number(paidInput) || 0);
+            }
+            const statusInput = (document.getElementById(`fin-status-${code}`)?.value || '').trim();
+            if (statusInput) {
+                proj.paymentStatus = statusInput;
+            }
             saveDatabase(`${activeStaffUser.name} (${activeStaffUser.roleLabel})`, `Memperbarui status pembayaran ${proj.code} (${proj.paymentStatus}).`);
             showToast(`Data pembayaran ${proj.clientName} diperbarui!`);
             renderAdminPortal();
@@ -3785,6 +3651,7 @@
             wrapper.classList.remove('hidden');
         }
 
+        // --- MODULE: SUPER ADMIN WEBSITE & SYSTEM CONFIG (CMS) ---
         function renderModuleSuperAdminCMS(container) {
             const tabs = [
                 { id: 'theme', label: '1. Tema & Dashboard' },
@@ -3860,12 +3727,12 @@
                                     <h4 class="font-bold text-charcoal uppercase tracking-wider"><i class="fa-solid fa-shield-halved text-champagne mr-1.5"></i>Privasi &amp; Keamanan Akses Website</h4>
                                     <p class="text-[11px] text-charcoalSoft">Web Builder terkunci eksklusif untuk Super Admin. Aktifkan mode privat untuk mengunci halaman publik dengan kata sandi.</p>
                                 </div>
-                                <div class="flex gap-2">
-                                    <button type="button" onclick="lockWebBuilderNow()" class="px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 hover:bg-amber-600 hover:text-white font-semibold whitespace-nowrap transition-colors">
-                                        Kunci Web Builder
-                                    </button>
+                                <div class="flex flex-wrap gap-1.5">
                                     <button type="button" onclick="logoutStaffSession()" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-700 hover:bg-red-600 hover:text-white font-semibold whitespace-nowrap transition-colors">
                                         Keluar Sesi Admin
+                                    </button>
+                                    <button type="button" onclick="lockWebBuilderNow()" class="px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 hover:bg-amber-600 hover:text-white font-semibold whitespace-nowrap transition-colors">
+                                        Kunci Web Builder
                                     </button>
                                 </div>
                             </div>
@@ -4117,7 +3984,7 @@
                 <div class="bg-white p-6 rounded-2xl border border-charcoal/10 shadow-sm space-y-5 text-xs">
                     <div>
                         <h3 class="font-serif text-2xl font-semibold text-charcoal">Pengaturan Paket &amp; Pricelist</h3>
-                        <p class="text-charcoalSoft">Perubahan nama dan harga paket otomatis tersinkronisasi ke halaman utama &amp; kalkulator booking.</p>
+                        <p class="text-charcoalSoft">Perubahan nama dan harga paket otomatis tersinkronisasi ke halaman Pricelist &amp; kalkulator booking.</p>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         ${cfg.packages.map((p, idx) => `
@@ -4150,7 +4017,7 @@
                 <div class="bg-white p-6 rounded-2xl border border-charcoal/10 shadow-sm space-y-5 text-xs max-w-3xl">
                     <div>
                         <h3 class="font-serif text-2xl font-semibold text-charcoal">Pengaturan Booking, Google Drive, Calendar &amp; Cloud Sync</h3>
-                        <p class="text-charcoalSoft">Hubungkan folder Google Drive, kalender studio, dan URL Google Apps Script Web App untuk sinkronisasi cloud.</p>
+                        <p class="text-charcoalSoft">Hubungkan rekening transfer, folder Google Drive, kalender studio, dan URL Google Apps Script Web App untuk sinkronisasi cloud otomatis.</p>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
@@ -4186,15 +4053,115 @@
                             <input type="text" value="${bSet.calendarEventPrefix || '[OLORIS PICTURE]'}" oninput="db.siteConfig.bookingSettings.calendarEventPrefix=this.value; saveDatabase();" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-charcoal/15">
                         </div>
                         <div class="sm:col-span-2">
-                            <label class="block font-semibold text-charcoalSoft mb-1">URL Google Apps Script Web App (Cloud Sync)</label>
+                            <label class="block font-semibold text-charcoalSoft mb-1">URL Google Apps Script Web App (Auto Cloud Sync &amp; Drive Folder)</label>
                             <div class="flex gap-2">
                                 <input type="url" id="cms-apps-script-url" value="${bSet.appsScriptUrl || ''}" oninput="db.siteConfig.bookingSettings.appsScriptUrl=this.value; saveDatabase();" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-3.5 py-2.5 rounded-xl bg-ivory border border-charcoal/15 font-mono">
                                 <button type="button" onclick="pullFromCloudSync(false)" class="px-4 py-2.5 rounded-xl bg-charcoal text-white font-semibold whitespace-nowrap">Tarik Data Cloud</button>
                             </div>
                         </div>
                     </div>
+
+                    <div class="p-4 rounded-2xl bg-ivory border border-champagne/40 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <span class="text-[10px] font-bold uppercase tracking-widest text-champagneDark block">Otomatisasi Gmail (${db.siteConfig.topEmail || 'olorispictures@gmail.com'}) &amp; Google Drive</span>
+                                <h4 class="font-semibold text-charcoal">Kode Google Apps Script Siap Pakai (1-Klik Salin)</h4>
+                            </div>
+                            <button type="button" onclick="copyAutoAppsScriptCode()" class="px-3.5 py-2 rounded-xl bg-champagne hover:bg-champagneDark text-white font-semibold flex items-center gap-1.5">
+                                <i class="fa-regular fa-copy"></i> Salin Kode Otomatis
+                            </button>
+                        </div>
+                        <p class="text-[11px] text-charcoalSoft leading-relaxed">
+                            Login menggunakan akun <strong>${db.siteConfig.topEmail || 'olorispictures@gmail.com'}</strong> di <strong>script.google.com</strong> &rarr; tempelkan kode di bawah &rarr; klik <strong>Deploy &rarr; New Deployment &rarr; Web App (Execute as: Me, Who has access: Anyone)</strong> &rarr; lalu tempel URL-nya pada kolom di atas. Setiap ada klien booking, sistem akan otomatis membuat folder Google Drive &amp; mengirim notifikasi email ke Gmail Anda.
+                        </p>
+                        <pre id="generated-apps-script-box" class="p-3 rounded-xl bg-charcoal text-champagneLight font-mono text-[10px] overflow-x-auto max-h-44 leading-relaxed"></pre>
+                    </div>
                 </div>
             `;
+            const preBox = document.getElementById('generated-apps-script-box');
+            if (preBox) preBox.textContent = generateOlorisAppsScriptCode();
+        }
+
+        function generateOlorisAppsScriptCode() {
+            const masterUrl = db.siteConfig.bookingSettings?.googleDriveMasterUrl || '';
+            const studioEmail = db.siteConfig.topEmail || 'olorispictures@gmail.com';
+            const folderIdMatch = masterUrl.match(/[-\w]{25,}/);
+            const masterFolderId = folderIdMatch ? folderIdMatch[0] : 'ISI_ID_FOLDER_INDUK_DRIVE_ANDA';
+            return `// OLORIS PICTURE — AUTO GMAIL (${studioEmail}), CLOUD SYNC & CLIENT DRIVE FOLDER
+const MASTER_FOLDER_ID = "${masterFolderId}";
+const STUDIO_GMAIL = "${studioEmail}";
+const DB_FILE_NAME = "oloris_studio_database.json";
+
+function doGet(e) {
+  const folder = DriveApp.getFolderById(MASTER_FOLDER_ID);
+  const files = folder.getFilesByName(DB_FILE_NAME);
+  if (!files.hasNext()) {
+    return ContentService.createTextOutput(JSON.stringify({ status: "empty" }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+  const content = files.next().getBlob().getDataAsString();
+  return ContentService.createTextOutput(content)
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const body = JSON.parse(e.postData.contents);
+  const dbData = body.payload;
+  const masterFolder = DriveApp.getFolderById(MASTER_FOLDER_ID);
+
+  // 1. Otomatis buatkan folder Google Drive pribadi per klien
+  if (dbData && Array.isArray(dbData.projects)) {
+    dbData.projects.forEach(function(proj) {
+      if (!proj.driveLinks.rawPreview || proj.driveLinks.rawPreview.indexOf(MASTER_FOLDER_ID) !== -1) {
+        const folderTitle = proj.code + " - " + proj.clientName + " (" + proj.eventDate + ")";
+        const existing = masterFolder.getFoldersByName(folderTitle);
+        const clientFolder = existing.hasNext() ? existing.next() : masterFolder.createFolder(folderTitle);
+        clientFolder.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+        proj.driveLinks.rawPreview = clientFolder.getUrl();
+      }
+    });
+  }
+
+  // 2. Kirim Notifikasi Email Otomatis ke Gmail Studio & Klien saat ada booking baru
+  if (body.action === "new_booking" && body.newProject) {
+    const p = body.newProject;
+    const subject = "[BOOKING BARU OLORIS PICTURE] " + p.clientName + " (" + p.code + ") - " + p.eventDate;
+    const htmlBody =
+      "<h3>Reservasi Baru Masuk di Oloris Picture</h3>" +
+      "<p><strong>Kode Lacak:</strong> " + p.code + "<br>" +
+      "<strong>Pasangan:</strong> " + p.clientName + "<br>" +
+      "<strong>WhatsApp:</strong> " + p.whatsapp + "<br>" +
+      "<strong>Email Klien:</strong> " + p.email + "<br>" +
+      "<strong>Paket:</strong> " + p.packageName + "<br>" +
+      "<strong>Tanggal Acara:</strong> " + p.eventDate + "<br>" +
+      "<strong>Lokasi:</strong> " + p.location + "<br>" +
+      "<strong>Status Pembayaran:</strong> " + p.paymentStatus + "<br>" +
+      "<strong>Folder Google Drive:</strong> <a href='" + p.driveLinks.rawPreview + "'>Buka Google Drive Klien</a></p>";
+
+    MailApp.sendEmail({
+      to: STUDIO_GMAIL,
+      cc: p.email || "",
+      subject: subject,
+      htmlBody: htmlBody
+    });
+  }
+
+  // 3. Simpan database studio ke Google Drive
+  const files = masterFolder.getFilesByName(DB_FILE_NAME);
+  const jsonText = JSON.stringify(dbData);
+  if (files.hasNext()) {
+    files.next().setContent(jsonText);
+  } else {
+    masterFolder.createFile(DB_FILE_NAME, jsonText, MimeType.PLAIN_TEXT);
+  }
+  return ContentService.createTextOutput(JSON.stringify({ status: "ok", payload: dbData }))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+        }
+
+        function copyAutoAppsScriptCode() {
+            const code = generateOlorisAppsScriptCode();
+            copyTextToClipboard(code, 'Kode Google Apps Script otomatis berhasil disalin!');
         }
 
         function renderCMSTabStaffLogs(body) {
